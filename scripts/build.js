@@ -199,6 +199,7 @@ function buildLang(lang) {
         <a class="btn" href="${rel}cards/?ids=${g.id}">${t.printCard}</a>
         <button type="button" class="btn" id="print">${t.print}</button>
       </div>
+      <a class="btn primary teachbtn" href="teach/" title="${esc(t.teachHint)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 17v4M10 8.5v5l4.5-2.5z" stroke="currentColor" stroke-width="2" fill="currentColor" stroke-linejoin="round"/></svg>${t.teachBtn}</a>
     </div>
     <img class="heroimg" src="${rel}assets/img/${g.guide}.webp" alt="" width="360" height="420">
   </header>
@@ -371,12 +372,105 @@ function buildLang(lang) {
     <h2>Standards</h2>
     <p>Games are tagged to the 2024 SHAPE America National Physical Education Standards:</p>
     <ul class="plain">${Object.entries(STANDARDS).map(([n, s]) => `<li><b>Standard ${n}.</b> ${s.text}</li>`).join("")}</ul>
+    <h2>Projector mode</h2>
+    <p>Every game has a projector mode for teaching from the big screen: a court diagram that plays the movement, step by step directions, a timer with rotation rounds, random teams, a scoreboard, and a freeze signal with a whistle. Open any game and press Projector mode. Keys: arrows, Space, T, and F.</p>
     <h2>Coming next</h2>
-    <ul class="plain"><li><b>Lesson mode</b> for the projector: animated court diagram, timer, random teams, and a scoreboard.</li><li><b>Lesson builder</b> that turns standards and games into a unit plan, plus a tablet checklist for assessment and an exercise card maker.</li><li><b>More games</b> and a Spanish version.</li></ul>
+    <ul class="plain"><li><b>Lesson builder</b> that turns standards and games into a unit plan, plus a tablet checklist for assessment and an exercise card maker.</li><li><b>More games</b> and a Spanish version.</li></ul>
     <h2>Sister site</h2>
     <p>Want to explain the real sport behind a game? <a href="${WHISTLE_URL}" target="_blank" rel="noopener">Whistle: Rules Made Easy</a> covers the rules of 49 sports with a referee cat to explain every call.</p>
   </div><img class="aboutimg" src="${rel}assets/img/ref/point.webp" alt="The referee cat pointing" width="360" height="420"></div>
 </div>` + foot({t, rel}));
+  }
+
+  /* projector lesson mode, one page per game (not indexed) */
+  for (const g of games) {
+    const T = t.teach, rel3 = "../../../";
+    const data = {id: g.id, name: g.name, tagline: g.tagline, minutes: g.minutes, intensity: g.intensity, players: g.players, grades: gradeText(g),
+      equipLabels: g.equipment.map(e => labelOf("equipment", e)), ican: g.ican, setup: g.setup, play: g.play, cues: g.cues, safety: g.safety,
+      variations: g.variations, question: g.question, guide: g.guide, diagram: g.diagram};
+    write(`games/${g.id}/teach/index.html`, `<!DOCTYPE html>
+<html lang="${LANGS[lang].htmlLang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(g.name)}: ${T.title} | ${t.siteName}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="${rel3}assets/img/head.webp">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${rel3}css/teach.css">
+</head>
+<body>
+<header class="tbar">
+  <a class="tback" href="../" aria-label="${T.back}"><img src="${rel3}assets/img/head.webp" alt="" width="40" height="40"><span><b>${esc(g.name)}</b><small>${t.grades} ${gradeText(g)} &middot; ${g.minutes} ${t.minutes}</small></span></a>
+  <button type="button" class="tmini" id="tmini" hidden><span>${T.timer}</span><b>0:00</b></button>
+  <button type="button" class="smini" id="smini" hidden aria-label="${T.score}"></button>
+  <nav class="tools">
+    <button type="button" data-open="timer" aria-pressed="false">${T.timer}</button>
+    <button type="button" data-open="teams" aria-pressed="false">${T.teams}</button>
+    <button type="button" data-open="score" aria-pressed="false">${T.score}</button>
+    <button type="button" class="freezebtn" id="freezeBtn">${T.freeze}</button>
+  </nav>
+</header>
+<main class="stage">
+  <section class="courtbox">
+    <div id="court"></div>
+    <div class="cctrl"><button type="button" class="tbtn primary" id="anim" aria-pressed="false">${T.playCourt}</button><button type="button" class="tbtn" id="resetCourt">${T.resetCourt}</button><button type="button" class="tbtn" id="speed">${T.speedNormal}</button></div>
+  </section>
+  <section class="slides">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="slidebody" id="slidebody" aria-live="polite"></div>
+    <div class="snav"><button type="button" class="tbtn" id="prev">${T.prev}</button><span id="slidecount"></span><button type="button" class="tbtn primary" id="next">${T.next}</button></div>
+  </section>
+</main>
+<footer class="tfoot">
+  <button type="button" class="tlink" id="sound"></button>
+  <button type="button" class="tlink" id="fs">${T.full}</button>
+  <button type="button" class="tlink" id="help">${T.keysBtn}</button>
+  <p id="keys" hidden>${T.keys}</p>
+  <a class="tlink" href="../">${T.back}</a>
+</footer>
+<div class="panels" id="panels" hidden>
+  <section class="panel" id="p-timer" hidden aria-label="${T.timer}">
+    <button type="button" class="pclose" aria-label="${T.close}">${T.close}</button>
+    <p class="tround" id="tround"></p>
+    <div class="tbig" id="tbig">0:00</div>
+    <div class="trow"><button type="button" class="tbtn primary huge" id="tstart">${T.start}</button><button type="button" class="tbtn huge" id="treset">${T.reset}</button></div>
+    <div class="tset">
+      <div><span>${T.length}</span><button type="button" class="chipbtn" data-adj="-60">-1 ${T.min}</button><button type="button" class="chipbtn" data-adj="-10">-10</button><b id="tlen"></b><button type="button" class="chipbtn" data-adj="10">+10</button><button type="button" class="chipbtn" data-adj="60">+1 ${T.min}</button></div>
+      <div class="presets" id="presets"></div>
+      <div><span>${T.rounds}</span><button type="button" class="chipbtn" data-rounds="-1">-</button><b id="trounds"></b><button type="button" class="chipbtn" data-rounds="1">+</button><span>${T.rest}</span><button type="button" class="chipbtn" data-rest="-1">-</button><b id="trest"></b><button type="button" class="chipbtn" data-rest="1">+</button></div>
+    </div>
+  </section>
+  <section class="panel" id="p-teams" hidden aria-label="${T.teams}">
+    <button type="button" class="pclose" aria-label="${T.close}">${T.close}</button>
+    <h2>${T.teams}</h2>
+    <div class="tform">
+      <label>${T.students} <input type="number" id="nstudents" min="2" max="60"></label>
+      <label>${T.numTeams} <input type="number" id="nteams" min="2" max="8"></label>
+      <button type="button" class="tbtn primary" id="maketeams">${T.makeTeams}</button>
+      <button type="button" class="tlink" id="rosterToggle">${T.useNames}</button>
+    </div>
+    <div id="rosterwrap" hidden><textarea id="roster" rows="4" placeholder="Ana&#10;Ben&#10;Chloe"></textarea><p class="hint">${T.namesHint}</p></div>
+    <p class="hint">${T.numbersHint}</p>
+    <div class="teamsout" id="teamsout"></div>
+  </section>
+  <section class="panel" id="p-score" hidden aria-label="${T.score}">
+    <button type="button" class="pclose" aria-label="${T.close}">${T.close}</button>
+    <div class="board" id="board"></div>
+    <div class="trow small"><button type="button" class="tlink" id="sremove">${T.removeTeam}</button><button type="button" class="tlink" id="sadd">${T.addTeam}</button><button type="button" class="tlink" id="sreset">${T.reset}</button></div>
+  </section>
+</div>
+<div class="freeze" id="freeze" hidden tabindex="-1" role="alertdialog" aria-label="${T.freezeBig}">
+  <img src="${rel3}assets/img/ref/whistle.webp" alt="" width="360" height="420">
+  <div><p class="fbig">${T.freezeBig}</p><p class="fsub">${T.freezeSub}</p><p class="ftap">${T.freezeTap}</p></div>
+</div>
+<script>window.GAME = ${JSON.stringify(data).replace(/</g, "\\u003c")};
+window.T = ${JSON.stringify(Object.fromEntries(Object.entries(T)))};</script>
+<script src="${rel3}js/court.js"></script>
+<script src="${rel3}js/teach.js"></script>
+</body>
+</html>
+`);
   }
 
   /* thumbnails */

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit Catch: Projector mode | Whistle Playbook</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../../assets/img/head.webp">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../css/teach.css">
+</head>
+<body>
+<header class="tbar">
+  <a class="tback" href="../" aria-label="Back to game"><img src="../../../assets/img/head.webp" alt="" width="40" height="40"><span><b>Orbit Catch</b><small>Grades 3-5, 6-8 &middot; 10 minutes</small></span></a>
+  <button type="button" class="tmini" id="tmini" hidden><span>Timer</span><b>0:00</b></button>
+  <button type="button" class="smini" id="smini" hidden aria-label="Score"></button>
+  <nav class="tools">
+    <button type="button" data-open="timer" aria-pressed="false">Timer</button>
+    <button type="button" data-open="teams" aria-pressed="false">Teams</button>
+    <button type="button" data-open="score" aria-pressed="false">Score</button>
+    <button type="button" class="freezebtn" id="freezeBtn">Freeze</button>
+  </nav>
+</header>
+<main class="stage">
+  <section class="courtbox">
+    <div id="court"></div>
+    <div class="cctrl"><button type="button" class="tbtn primary" id="anim" aria-pressed="false">Play the court</button><button type="button" class="tbtn" id="resetCourt">Back to start</button><button type="button" class="tbtn" id="speed">Speed: normal</button></div>
+  </section>
+  <section class="slides">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="slidebody" id="slidebody" aria-live="polite"></div>
+    <div class="snav"><button type="button" class="tbtn" id="prev">Back</button><span id="slidecount"></span><button type="button" class="tbtn primary" id="next">Next</button></div>
+  </section>
+</main>
+<footer class="tfoot">
+  <button type="button" class="tlink" id="sound"></button>
+  <button type="button" class="tlink" id="fs">Full screen</button>
+  <button type="button" class="tlink" id="help">Keys</button>
+  <p id="keys" hidden>Right and left arrows: next and back. Space: play the court. T: start or pause the timer. F: freeze. 1, 2, 3: timer, teams, score. Esc: close a panel.</p>
+  <a class="tlink" href="../">Back to game</a>
+</footer>
+<div class="panels" id="panels" hidden>
+  <section class="panel" id="p-timer" hidden aria-label="Timer">
+    <button type="button" class="pclose" aria-label="Close">Close</button>
+    <p class="tround" id="tround"></p>
+    <div class="tbig" id="tbig">0:00</div>
+    <div class="trow"><button type="button" class="tbtn primary huge" id="tstart">Start</button><button type="button" class="tbtn huge" id="treset">Reset</button></div>
+    <div class="tset">
+      <div><span>Length</span><button type="button" class="chipbtn" data-adj="-60">-1 min</button><button type="button" class="chipbtn" data-adj="-10">-10</button><b id="tlen"></b><button type="button" class="chipbtn" data-adj="10">+10</button><button type="button" class="chipbtn" data-adj="60">+1 min</button></div>
+      <div class="presets" id="presets"></div>
+      <div><span>Rounds</span><button type="button" class="chipbtn" data-rounds="-1">-</button><b id="trounds"></b><button type="button" class="chipbtn" data-rounds="1">+</button><span>Rotate time</span><button type="button" class="chipbtn" data-rest="-1">-</button><b id="trest"></b><button type="button" class="chipbtn" data-rest="1">+</button></div>
+    </div>
+  </section>
+  <section class="panel" id="p-teams" hidden aria-label="Teams">
+    <button type="button" class="pclose" aria-label="Close">Close</button>
+    <h2>Teams</h2>
+    <div class="tform">
+      <label>Number of students <input type="number" id="nstudents" min="2" max="60"></label>
+      <label>Number of teams <input type="number" id="nteams" min="2" max="8"></label>
+      <button type="button" class="tbtn primary" id="maketeams">Make teams</button>
+      <button type="button" class="tlink" id="rosterToggle">Use student names</button>
+    </div>
+    <div id="rosterwrap" hidden><textarea id="roster" rows="4" placeholder="Ana&#10;Ben&#10;Chloe"></textarea><p class="hint">One name per line, or separate names with commas. Names stay on this computer only.</p></div>
+    <p class="hint">No names? Students count off, and each number joins the team shown.</p>
+    <div class="teamsout" id="teamsout"></div>
+  </section>
+  <section class="panel" id="p-score" hidden aria-label="Score">
+    <button type="button" class="pclose" aria-label="Close">Close</button>
+    <div class="board" id="board"></div>
+    <div class="trow small"><button type="button" class="tlink" id="sremove">Remove team</button><button type="button" class="tlink" id="sadd">Add team</button><button type="button" class="tlink" id="sreset">Reset</button></div>
+  </section>
+</div>
+<div class="freeze" id="freeze" hidden tabindex="-1" role="alertdialog" aria-label="Freeze">
+  <img src="../../../assets/img/ref/whistle.webp" alt="" width="360" height="420">
+  <div><p class="fbig">Freeze</p><p class="fsub">Hands on knees. Eyes on me.</p><p class="ftap">Tap anywhere or press F to go again</p></div>
+</div>
+<script>window.GAME = {"id":"orbit-catch","name":"Orbit Catch","tagline":"Every clean catch moves you out to the next orbit.","minutes":10,"intensity":1,"players":"Pairs","grades":"3-5, 6-8","equipLabels":["Playground or foam balls","Poly spots"],"ican":["I can make a target with my hands before the ball arrives.","I can throw overhand with a step and a turn."],"setup":["Make a ladder of poly spots for each pair: five orbits, about two steps apart.","Partners start on orbit 1 facing each other."],"play":["Partners throw back and forth. After 3 clean catches in a row, both step back one orbit.","A drop means both stay at the same orbit and start the count again.","After 5 minutes, partners record the highest orbit they reached.","Switch to a different object (foam ball, small ball, beanbag) and try again."],"cues":["Pinkies together for low catches, thumbs together for high.","Side to target, step, and throw.","Give with the ball, soft hands."],"safety":["Throw only to your own partner in your own lane.","Wait for eye contact before every throw."],"variations":{"easier":"Use scarves or a large foam ball and only 2 clean catches to move.","harder":"Catch with the non-dominant hand only, or add a clap before each catch.","small":"Seated catching across a table with a soft ball or balled-up socks.","inclusive":"Use a bell ball or a bright colored ball for students with low vision, and a bounce pass option."},"question":"When should you move back, and when should you stay at a distance you can win?","guide":"cats/softball","diagram":{"court":"open","els":[{"t":"spot","x":420,"y":300,"c":"blue"},{"t":"spot","x":350,"y":300,"c":"blue"},{"t":"spot","x":280,"y":300,"c":"blue"},{"t":"spot","x":210,"y":300,"c":"blue"},{"t":"spot","x":140,"y":300,"c":"blue"},{"t":"spot","x":580,"y":300,"c":"blue"},{"t":"spot","x":650,"y":300,"c":"blue"},{"t":"spot","x":720,"y":300,"c":"blue"},{"t":"spot","x":790,"y":300,"c":"blue"},{"t":"spot","x":860,"y":300,"c":"blue"},{"t":"p","k":"a","x":280,"y":300},{"t":"p","k":"b","x":720,"y":300},{"t":"pass","d":[[300,290],[500,220],[700,290]]},{"t":"text","x":500,"y":380,"s":"3 clean catches: both step back one orbit"}]}};
+window.T = {"title":"Projector mode","back":"Back to game","playCourt":"Play the court","pause":"Pause","resume":"Resume","start":"Start","reset":"Reset","speedNormal":"Speed: normal","speedSlow":"Speed: slow","resetCourt":"Back to start","sGoal":"Goal","sSetup":"Set up","sPlay":"How to play","sCues":"Cues","sSafety":"Stay safe","sFit":"Make it fit","sWrap":"Wrap up","ican":"I can","equipment":"Equipment","players":"Players","step":"Step","thinkAbout":"Think about it","vars":{"easier":"Easier","harder":"Harder","small":"Small space","inclusive":"Inclusive"},"prev":"Back","next":"Next","timer":"Timer","teams":"Teams","score":"Score","freeze":"Freeze","close":"Close","sec":"sec","min":"min","round":"Round","rounds":"Rounds","rest":"Rotate time","rotate":"Rotate","rotateNow":"Rotate to your next spot","length":"Length","students":"Number of students","numTeams":"Number of teams","makeTeams":"Make teams","useNames":"Use student names","namesHint":"One name per line, or separate names with commas. Names stay on this computer only.","numbersHint":"No names? Students count off, and each number joins the team shown.","team":"Team","plusOne":"Add a point for","minusOne":"Take a point from","addTeam":"Add team","removeTeam":"Remove team","freezeBig":"Freeze","freezeSub":"Hands on knees. Eyes on me.","freezeTap":"Tap anywhere or press F to go again","soundOn":"Sound on","soundOff":"Sound off","full":"Full screen","exitFull":"Exit full screen","keysBtn":"Keys","keys":"Right and left arrows: next and back. Space: play the court. T: start or pause the timer. F: freeze. 1, 2, 3: timer, teams, score. Esc: close a panel."};</script>
+<script src="../../../js/court.js"></script>
+<script src="../../../js/teach.js"></script>
+</body>
+</html>

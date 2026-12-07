@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deck of Cards Workout: Projector mode | Whistle Playbook</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../../assets/img/head.webp">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../css/teach.css">
+</head>
+<body>
+<header class="tbar">
+  <a class="tback" href="../" aria-label="Back to game"><img src="../../../assets/img/head.webp" alt="" width="40" height="40"><span><b>Deck of Cards Workout</b><small>Grades 3-5, 6-8, 9-12 &middot; 15 minutes</small></span></a>
+  <button type="button" class="tmini" id="tmini" hidden><span>Timer</span><b>0:00</b></button>
+  <button type="button" class="smini" id="smini" hidden aria-label="Score"></button>
+  <nav class="tools">
+    <button type="button" data-open="timer" aria-pressed="false">Timer</button>
+    <button type="button" data-open="teams" aria-pressed="false">Teams</button>
+    <button type="button" data-open="score" aria-pressed="false">Score</button>
+    <button type="button" class="freezebtn" id="freezeBtn">Freeze</button>
+  </nav>
+</header>
+<main class="stage">
+  <section class="courtbox">
+    <div id="court"></div>
+    <div class="cctrl"><button type="button" class="tbtn primary" id="anim" aria-pressed="false">Play the court</button><button type="button" class="tbtn" id="resetCourt">Back to start</button><button type="button" class="tbtn" id="speed">Speed: normal</button></div>
+  </section>
+  <section class="slides">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="slidebody" id="slidebody" aria-live="polite"></div>
+    <div class="snav"><button type="button" class="tbtn" id="prev">Back</button><span id="slidecount"></span><button type="button" class="tbtn primary" id="next">Next</button></div>
+  </section>
+</main>
+<footer class="tfoot">
+  <button type="button" class="tlink" id="sound"></button>
+  <button type="button" class="tlink" id="fs">Full screen</button>
+  <button type="button" class="tlink" id="help">Keys</button>
+  <p id="keys" hidden>Right and left arrows: next and back. Space: play the court. T: start or pause the timer. F: freeze. 1, 2, 3: timer, teams, score. Esc: close a panel.</p>
+  <a class="tlink" href="../">Back to game</a>
+</footer>
+<div class="panels" id="panels" hidden>
+  <section class="panel" id="p-timer" hidden aria-label="Timer">
+    <button type="button" class="pclose" aria-label="Close">Close</button>
+    <p class="tround" id="tround"></p>
+    <div class="tbig" id="tbig">0:00</div>
+    <div class="trow"><button type="button" class="tbtn primary huge" id="tstart">Start</button><button type="button" class="tbtn huge" id="treset">Reset</button></div>
+    <div class="tset">
+      <div><span>Length</span><button type="button" class="chipbtn" data-adj="-60">-1 min</button><button type="button" class="chipbtn" data-adj="-10">-10</button><b id="tlen"></b><button type="button" class="chipbtn" data-adj="10">+10</button><button type="button" class="chipbtn" data-adj="60">+1 min</button></div>
+      <div class="presets" id="presets"></div>
+      <div><span>Rounds</span><button type="button" class="chipbtn" data-rounds="-1">-</button><b id="trounds"></b><button type="button" class="chipbtn" data-rounds="1">+</button><span>Rotate time</span><button type="button" class="chipbtn" data-rest="-1">-</button><b id="trest"></b><button type="button" class="chipbtn" data-rest="1">+</button></div>
+    </div>
+  </section>
+  <section class="panel" id="p-teams" hidden aria-label="Teams">
+    <button type="button" class="pclose" aria-label="Close">Close</button>
+    <h2>Teams</h2>
+    <div class="tform">
+      <label>Number of students <input type="number" id="nstudents" min="2" max="60"></label>
+      <label>Number of teams <input type="number" id="nteams" min="2" max="8"></label>
+      <button type="button" class="tbtn primary" id="maketeams">Make teams</button>
+      <button type="button" class="tlink" id="rosterToggle">Use student names</button>
+    </div>
+    <div id="rosterwrap" hidden><textarea id="roster" rows="4" placeholder="Ana&#10;Ben&#10;Chloe"></textarea><p class="hint">One name per line, or separate names with commas. Names stay on this computer only.</p></div>
+    <p class="hint">No names? Students count off, and each number joins the team shown.</p>
+    <div class="teamsout" id="teamsout"></div>
+  </section>
+  <section class="panel" id="p-score" hidden aria-label="Score">
+    <button type="button" class="pclose" aria-label="Close">Close</button>
+    <div class="board" id="board"></div>
+    <div class="trow small"><button type="button" class="tlink" id="sremove">Remove team</button><button type="button" class="tlink" id="sadd">Add team</button><button type="button" class="tlink" id="sreset">Reset</button></div>
+  </section>
+</div>
+<div class="freeze" id="freeze" hidden tabindex="-1" role="alertdialog" aria-label="Freeze">
+  <img src="../../../assets/img/ref/whistle.webp" alt="" width="360" height="420">
+  <div><p class="fbig">Freeze</p><p class="fsub">Hands on knees. Eyes on me.</p><p class="ftap">Tap anywhere or press F to go again</p></div>
+</div>
+<script>window.GAME = {"id":"deck-of-cards-workout","name":"Deck of Cards Workout","tagline":"Flip a card: the suit picks the exercise and the number picks the reps.","minutes":15,"intensity":2,"players":"Groups of 2 to 4","grades":"3-5, 6-8, 9-12","equipLabels":["Printed cards"],"ican":["I can do exercises for different muscle groups.","I can design a fair workout for my group."],"setup":["Give each group a deck of playing cards.","Post a key: hearts squats, diamonds jumping jacks, clubs push-ups, spades sit-ups. Face cards are 10, aces are 11."],"play":["One player flips the top card. The whole group does that exercise for that many reps.","Pass the deck to the next player and repeat.","Groups track their total reps per suit.","Groups design their own suit key and trade with another group."],"cues":["Good form over speed.","Count reps out loud together.","Breathe out on the hard part."],"safety":["Students may cut reps in half or choose the easier version.","Mats for floor exercises."],"variations":{"easier":"Use only number cards 2 to 6, and simple moves.","harder":"Jokers mean a 30 second plank, and use two cards at a time.","small":"Classroom key with chair moves and standing moves.","inclusive":"Every suit includes a seated or standing version. Groups agree on a fair rep count for each member."},"question":"How can you turn everyday items into a workout?","guide":"ref/one","diagram":{"court":"open","els":[{"t":"zone","x":420,"y":240,"w":160,"h":120,"c":"white","label":"Deck"},{"t":"p","k":"a","x":340,"y":200},{"t":"p","k":"a","x":660,"y":200},{"t":"p","k":"a","x":340,"y":400},{"t":"p","k":"a","x":660,"y":400},{"t":"text","x":500,"y":120,"s":"Hearts squats, diamonds jacks"},{"t":"text","x":500,"y":500,"s":"Clubs push-ups, spades sit-ups"}]}};
+window.T = {"title":"Projector mode","back":"Back to game","playCourt":"Play the court","pause":"Pause","resume":"Resume","start":"Start","reset":"Reset","speedNormal":"Speed: normal","speedSlow":"Speed: slow","resetCourt":"Back to start","sGoal":"Goal","sSetup":"Set up","sPlay":"How to play","sCues":"Cues","sSafety":"Stay safe","sFit":"Make it fit","sWrap":"Wrap up","ican":"I can","equipment":"Equipment","players":"Players","step":"Step","thinkAbout":"Think about it","vars":{"easier":"Easier","harder":"Harder","small":"Small space","inclusive":"Inclusive"},"prev":"Back","next":"Next","timer":"Timer","teams":"Teams","score":"Score","freeze":"Freeze","close":"Close","sec":"sec","min":"min","round":"Round","rounds":"Rounds","rest":"Rotate time","rotate":"Rotate","rotateNow":"Rotate to your next spot","length":"Length","students":"Number of students","numTeams":"Number of teams","makeTeams":"Make teams","useNames":"Use student names","namesHint":"One name per line, or separate names with commas. Names stay on this computer only.","numbersHint":"No names? Students count off, and each number joins the team shown.","team":"Team","plusOne":"Add a point for","minusOne":"Take a point from","addTeam":"Add team","removeTeam":"Remove team","freezeBig":"Freeze","freezeSub":"Hands on knees. Eyes on me.","freezeTap":"Tap anywhere or press F to go again","soundOn":"Sound on","soundOff":"Sound off","full":"Full screen","exitFull":"Exit full screen","keysBtn":"Keys","keys":"Right and left arrows: next and back. Space: play the court. T: start or pause the timer. F: freeze. 1, 2, 3: timer, teams, score. Esc: close a panel."};</script>
+<script src="../../../js/court.js"></script>
+<script src="../../../js/teach.js"></script>
+</body>
+</html>

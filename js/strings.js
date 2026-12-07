@@ -38,7 +38,25 @@ const UI = {
     cardsAllBtn: "All games", cardsSavedBtn: "My saved games", cardsPrintBtn: "Print", cardsNone: "No games selected yet.",
     notFound: "That page is not in the playbook.",
     pageGameTitle: g => `${g.name}: PE Game for Grades ${g.gradeText}`,
-    pageGameDesc: g => `${g.tagline} A ${g.minutes} minute PE game for grades ${g.gradeText} with a court diagram, teaching cues, and easier, harder, small space, and inclusive versions.`
+    pageGameDesc: g => `${g.tagline} A ${g.minutes} minute PE game for grades ${g.gradeText} with a court diagram, teaching cues, and easier, harder, small space, and inclusive versions.`,
+    teachBtn: "Projector mode", teachHint: "Full screen view for teaching: moving court, timer, teams, and score.",
+    teach: {
+      title: "Projector mode", back: "Back to game", playCourt: "Play the court", pause: "Pause", resume: "Resume", start: "Start", reset: "Reset",
+      speedNormal: "Speed: normal", speedSlow: "Speed: slow", resetCourt: "Back to start",
+      sGoal: "Goal", sSetup: "Set up", sPlay: "How to play", sCues: "Cues", sSafety: "Stay safe", sFit: "Make it fit", sWrap: "Wrap up",
+      ican: "I can", equipment: "Equipment", players: "Players", step: "Step", thinkAbout: "Think about it",
+      vars: {easier: "Easier", harder: "Harder", small: "Small space", inclusive: "Inclusive"},
+      prev: "Back", next: "Next",
+      timer: "Timer", teams: "Teams", score: "Score", freeze: "Freeze", close: "Close",
+      sec: "sec", min: "min", round: "Round", rounds: "Rounds", rest: "Rotate time", rotate: "Rotate", rotateNow: "Rotate to your next spot",
+      length: "Length", students: "Number of students", numTeams: "Number of teams", makeTeams: "Make teams", useNames: "Use student names",
+      namesHint: "One name per line, or separate names with commas. Names stay on this computer only.",
+      numbersHint: "No names? Students count off, and each number joins the team shown.",
+      team: "Team", plusOne: "Add a point for", minusOne: "Take a point from", addTeam: "Add team", removeTeam: "Remove team",
+      freezeBig: "Freeze", freezeSub: "Hands on knees. Eyes on me.", freezeTap: "Tap anywhere or press F to go again",
+      soundOn: "Sound on", soundOff: "Sound off", full: "Full screen", exitFull: "Exit full screen", keysBtn: "Keys",
+      keys: "Right and left arrows: next and back. Space: play the court. T: start or pause the timer. F: freeze. 1, 2, 3: timer, teams, score. Esc: close a panel."
+    }
   }
 };
 

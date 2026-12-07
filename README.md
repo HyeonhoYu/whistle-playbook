@@ -62,3 +62,7 @@ Diagram elements (x from 0 to 1000, y from 0 to 600):
 ## Support
 
 [Buy Me a Coffee](https://buymeacoffee.com/henryyu)
+
+## Projector mode
+
+`games/<id>/teach/` is built for every game (noindex, not in the sitemap). The page holds the game's data inline and loads `js/court.js`, `js/teach.js` and `css/teach.css`, so it works with no network once loaded. Interface text is in `UI.en.teach` in `js/strings.js`. Roster, score and timer settings stay in the browser under the localStorage key `playbook.teach`.

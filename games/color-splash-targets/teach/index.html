@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Color Splash Targets: Projector mode | Whistle Playbook</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../../assets/img/head.webp">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../css/teach.css">
+</head>
+<body>
+<header class="tbar">
+  <a class="tback" href="../" aria-label="Back to game"><img src="../../../assets/img/head.webp" alt="" width="40" height="40"><span><b>Color Splash Targets</b><small>Grades K-2, 3-5 &middot; 10 minutes</small></span></a>
+  <button type="button" class="tmini" id="tmini" hidden><span>Timer</span><b>0:00</b></button>
+  <button type="button" class="smini" id="smini" hidden aria-label="Score"></button>
+  <nav class="tools">
+    <button type="button" data-open="timer" aria-pressed="false">Timer</button>
+    <button type="button" data-open="teams" aria-pressed="false">Teams</button>
+    <button type="button" data-open="score" aria-pressed="false">Score</button>
+    <button type="button" class="freezebtn" id="freezeBtn">Freeze</button>
+  </nav>
+</header>
+<main class="stage">
+  <section class="courtbox">
+    <div id="court"></div>
+    <div class="cctrl"><button type="button" class="tbtn primary" id="anim" aria-pressed="false">Play the court</button><button type="button" class="tbtn" id="resetCourt">Back to start</button><button type="button" class="tbtn" id="speed">Speed: normal</button></div>
+  </section>
+  <section class="slides">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="slidebody" id="slidebody" aria-live="polite"></div>
+    <div class="snav"><button type="button" class="tbtn" id="prev">Back</button><span id="slidecount"></span><button type="button" class="tbtn primary" id="next">Next</button></div>
+  </section>
+</main>
+<footer class="tfoot">
+  <button type="button" class="tlink" id="sound"></button>
+  <button type="button" class="tlink" id="fs">Full screen</button>
+  <button type="button" class="tlink" id="help">Keys</button>
+  <p id="keys" hidden>Right and left arrows: next and back. Space: play the court. T: start or pause the timer. F: freeze. 1, 2, 3: timer, teams, score. Esc: close a panel.</p>
+  <a class="tlink" href="../">Back to game</a>
+</footer>
+<div class="panels" id="panels" hidden>
+  <section class="panel" id="p-timer" hidden aria-label="Timer">
+    <button type="button" class="pclose" aria-label="Close">Close</button>
+    <p class="tround" id="tround"></p>
+    <div class="tbig" id="tbig">0:00</div>
+    <div class="trow"><button type="button" class="tbtn primary huge" id="tstart">Start</button><button type="button" class="tbtn huge" id="treset">Reset</button></div>
+    <div class="tset">
+      <div><span>Length</span><button type="button" class="chipbtn" data-adj="-60">-1 min</button><button type="button" class="chipbtn" data-adj="-10">-10</button><b id="tlen"></b><button type="button" class="chipbtn" data-adj="10">+10</button><button type="button" class="chipbtn" data-adj="60">+1 min</button></div>
+      <div class="presets" id="presets"></div>
+      <div><span>Rounds</span><button type="button" class="chipbtn" data-rounds="-1">-</button><b id="trounds"></b><button type="button" class="chipbtn" data-rounds="1">+</button><span>Rotate time</span><button type="button" class="chipbtn" data-rest="-1">-</button><b id="trest"></b><button type="button" class="chipbtn" data-rest="1">+</button></div>
+    </div>
+  </section>
+  <section class="panel" id="p-teams" hidden aria-label="Teams">
+    <button type="button" class="pclose" aria-label="Close">Close</button>
+    <h2>Teams</h2>
+    <div class="tform">
+      <label>Number of students <input type="number" id="nstudents" min="2" max="60"></label>
+      <label>Number of teams <input type="number" id="nteams" min="2" max="8"></label>
+      <button type="button" class="tbtn primary" id="maketeams">Make teams</button>
+      <button type="button" class="tlink" id="rosterToggle">Use student names</button>
+    </div>
+    <div id="rosterwrap" hidden><textarea id="roster" rows="4" placeholder="Ana&#10;Ben&#10;Chloe"></textarea><p class="hint">One name per line, or separate names with commas. Names stay on this computer only.</p></div>
+    <p class="hint">No names? Students count off, and each number joins the team shown.</p>
+    <div class="teamsout" id="teamsout"></div>
+  </section>
+  <section class="panel" id="p-score" hidden aria-label="Score">
+    <button type="button" class="pclose" aria-label="Close">Close</button>
+    <div class="board" id="board"></div>
+    <div class="trow small"><button type="button" class="tlink" id="sremove">Remove team</button><button type="button" class="tlink" id="sadd">Add team</button><button type="button" class="tlink" id="sreset">Reset</button></div>
+  </section>
+</div>
+<div class="freeze" id="freeze" hidden tabindex="-1" role="alertdialog" aria-label="Freeze">
+  <img src="../../../assets/img/ref/whistle.webp" alt="" width="360" height="420">
+  <div><p class="fbig">Freeze</p><p class="fsub">Hands on knees. Eyes on me.</p><p class="ftap">Tap anywhere or press F to go again</p></div>
+</div>
+<script>window.GAME = {"id":"color-splash-targets","name":"Color Splash Targets","tagline":"Underhand toss to splash the colors, with farther colors worth more.","minutes":10,"intensity":1,"players":"Pairs or groups of 3","grades":"K-2, 3-5","equipLabels":["Beanbags","Hula hoops","Poly spots"],"ican":["I can step with my opposite foot when I toss underhand.","I can choose a target that is a good challenge for me."],"setup":["For each group, line up hoops at 2, 4, and 6 big steps from a poly spot throwing line.","Each hoop has a color and point value: yellow 1, blue 2, red 3."],"play":["One partner tosses three beanbags underhand, choosing any target.","The other partner counts points and returns the beanbags with an underhand toss.","Switch after every three tosses. Keep a running total for 4 minutes.","Final round: everyone tries to beat their own best, not each other."],"cues":["Tick, tock, toss: swing back, swing forward, let go.","Step with the opposite foot.","Point your hand at the target after you let go."],"safety":["Wait until all beanbags are thrown before collecting.","Throw only in the direction of your lane."],"variations":{"easier":"Use bigger targets (two hoops side by side) and a 1 step closer line.","harder":"Call a target color before the toss. Points count only if you hit the called target.","small":"Use paper plates on the floor between desks and toss rolled-up socks.","inclusive":"Seated tossing from a chair or wheelchair counts the same. Use a ramp or chute to roll beanbags if gripping is hard."},"question":"How does your follow-through change where the beanbag lands?","guide":"cats/archery","diagram":{"court":"open","els":[{"t":"spot","x":150,"y":300,"c":"white"},{"t":"p","k":"a","x":110,"y":300},{"t":"p","k":"help","x":110,"y":380},{"t":"hoop","x":330,"y":300,"c":"yellow"},{"t":"hoop","x":530,"y":300,"c":"blue"},{"t":"hoop","x":730,"y":300,"c":"red"},{"t":"text","x":330,"y":360,"s":"1"},{"t":"text","x":530,"y":360,"s":"2"},{"t":"text","x":730,"y":360,"s":"3"},{"t":"pass","d":[[130,290],[430,180],[720,290]]},{"t":"bag","x":730,"y":300,"c":"green"}]}};
+window.T = {"title":"Projector mode","back":"Back to game","playCourt":"Play the court","pause":"Pause","resume":"Resume","start":"Start","reset":"Reset","speedNormal":"Speed: normal","speedSlow":"Speed: slow","resetCourt":"Back to start","sGoal":"Goal","sSetup":"Set up","sPlay":"How to play","sCues":"Cues","sSafety":"Stay safe","sFit":"Make it fit","sWrap":"Wrap up","ican":"I can","equipment":"Equipment","players":"Players","step":"Step","thinkAbout":"Think about it","vars":{"easier":"Easier","harder":"Harder","small":"Small space","inclusive":"Inclusive"},"prev":"Back","next":"Next","timer":"Timer","teams":"Teams","score":"Score","freeze":"Freeze","close":"Close","sec":"sec","min":"min","round":"Round","rounds":"Rounds","rest":"Rotate time","rotate":"Rotate","rotateNow":"Rotate to your next spot","length":"Length","students":"Number of students","numTeams":"Number of teams","makeTeams":"Make teams","useNames":"Use student names","namesHint":"One name per line, or separate names with commas. Names stay on this computer only.","numbersHint":"No names? Students count off, and each number joins the team shown.","team":"Team","plusOne":"Add a point for","minusOne":"Take a point from","addTeam":"Add team","removeTeam":"Remove team","freezeBig":"Freeze","freezeSub":"Hands on knees. Eyes on me.","freezeTap":"Tap anywhere or press F to go again","soundOn":"Sound on","soundOff":"Sound off","full":"Full screen","exitFull":"Exit full screen","keysBtn":"Keys","keys":"Right and left arrows: next and back. Space: play the court. T: start or pause the timer. F: freeze. 1, 2, 3: timer, teams, score. Esc: close a panel."};</script>
+<script src="../../../js/court.js"></script>
+<script src="../../../js/teach.js"></script>
+</body>
+</html>

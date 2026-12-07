@@ -228,7 +228,7 @@ footer p{margin:0 0 6px}
 
 /* print: one clean game sheet */
 @media print{
-  .top,footer,.support,.morebar,.crumbs,.actions,.noprint,.vtabs,.whistlelink a{display:none !important}
+  .top,footer,.support,.morebar,.crumbs,.actions,.teachbtn,.noprint,.vtabs,.whistlelink a{display:none !important}
   .game .vpanel[hidden]{display:block !important}
   .vpanel{border:0;padding:4px 0;min-height:0}
   body{background:#fff;color:#000;font-size:12pt}
@@ -246,3 +246,5 @@ footer p{margin:0 0 6px}
   .pcard:nth-child(2n){break-after:page;margin-bottom:0}
   .pcard h2{font-size:20pt}
 }
+.teachbtn{display:inline-flex;align-items:center;gap:10px;margin-top:12px}
+.teachbtn svg{width:24px;height:24px}
