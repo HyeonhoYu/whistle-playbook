@@ -30,9 +30,13 @@
         return vals.some(v => sel.has(v));
       });
     };
-    const update = () => {
+    const PAGE = 12; let shown = PAGE;
+    const moreBtn = document.getElementById("more");
+    const update = (keep) => {
+      if(!keep) shown = PAGE;
       let n = 0;
-      cards.forEach(c => { const ok = match(c); c.hidden = !ok; if(ok) n++; });
+      cards.forEach(c => { const ok = match(c); if(ok) n++; c.hidden = !ok || n > shown; });
+      moreBtn.hidden = n <= shown;
       const active = state.q || state.savedOnly || FILTERS.some(f => state[f.key].size);
       document.getElementById("clear").hidden = !active;
       document.getElementById("count").textContent = active ? `Showing ${n} of ${cards.length} games` : `All ${cards.length} games`;
@@ -65,8 +69,9 @@
       document.querySelectorAll("#filters .chip, #savedOnly").forEach(b => b.setAttribute("aria-pressed", "false"));
       update();
     });
+    moreBtn.addEventListener("click", () => { shown += PAGE; update(true); });
     document.getElementById("printThese").addEventListener("click", () => {
-      const ids = cards.filter(c => !c.hidden).map(c => c.dataset.id);
+      const ids = cards.filter(match).map(c => c.dataset.id);
       location.href = "cards/?ids=" + ids.join(",");
     });
     update();

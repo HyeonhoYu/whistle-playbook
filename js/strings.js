@@ -16,7 +16,10 @@ const UI = {
     search: "Search by name, skill, or holiday", savedOnly: "My saved games", filters: "Filters",
     subsetHint: "Shows games that need only what you pick", clearAll: "Clear all",
     showing: (a, b) => `Showing ${a} of ${b} games`, all: n => `All ${n} games`,
-    printThese: "Print cards for these games",
+    printThese: "Print cards for these games", showMore: "Show 12 more games",
+    navAdaptive: "Adaptive PE",
+    includeTitle: "Including every student", includeLede: "Ideas for adapting this game so students with disabilities play a real role, not a side job.", includeGuide: "Read the adaptive PE guide.", includeGame: "Idea for this game",
+    coffeeTitle: "Enjoying Whistle Playbook? Buy me a coffee.", coffeeText: "Whistle Playbook is free for every teacher, with no accounts, ads, or paywalls. If it saved you planning time, you can thank the maker with a coffee. Every gift goes toward keeping the site running and adding more games.", coffeeBtn: "Buy Me a Coffee",
     empty: "No game matches every filter. Try removing one, or check the small space and inclusive variations on a close match.",
     browseTitle: "Browse PE games", browseBy: {grades: "By grade", seasons: "By season and holiday", skills: "By skill"},
     allGames: "All games", minutes: "minutes", min: "min", intensity: "intensity", space: "space",
@@ -41,6 +44,8 @@ const UI = {
 
 /* Landing pages for search: each becomes /browse/<slug>/. */
 const COLLECTIONS = [
+  {slug: "warm-up-games", key: "ids", value: ["dynamic-warm-up", "toe-tag", "high-five-hustle", "snake-in-the-grass", "agility-ladder", "reaction-drop", "stretch-circle", "everyones-it-tag", "rock-paper-scissors-tag", "four-corners", "yoga-freeze", "fitness-dice"], title: "PE Warm-Up Games and Instant Activities", h1: "Warm-ups and instant activities", lede: "Quick starts that get the whole class moving in the first minute of PE."},
+  {slug: "strength-training-pe", key: "ids", value: ["squat-form-stations", "pushup-progression", "band-circuit", "amrap-challenge", "emom-challenge", "medicine-ball-partner", "dumbbell-basics", "fitt-planner", "core-circuit", "mobility-flow", "tabata-intervals", "workout-draft"], title: "Strength Training and Fitness Lessons for Middle and High School PE", h1: "Strength and fitness basics", lede: "Safe introductions to strength training, intervals, and fitness planning for grades 6 to 12."},
   {slug: "k-2-pe-games", key: "grades", value: "k2", title: "PE Games for Kindergarten to Grade 2", h1: "K-2 PE games", lede: "Short rules, lots of movement, and plenty of success. Games that build locomotor skills, body awareness, and taking turns."},
   {slug: "3-5-pe-games", key: "grades", value: "35", title: "PE Games for Grades 3 to 5", h1: "3-5 PE games", lede: "Upper elementary games that add strategy, teamwork, and sport skills like dribbling, passing, and striking."},
   {slug: "middle-school-pe-games", key: "grades", value: "68", title: "Middle School PE Games (Grades 6 to 8)", h1: "Middle school PE games", lede: "Small-sided games, sport lead-ups, and fitness challenges where every student gets touches and makes decisions."},
@@ -64,5 +69,8 @@ const COLLECTIONS = [
   {slug: "dance-and-rhythm-games", key: "skills", value: "dance", title: "Dance and Rhythm Activities for PE", h1: "Dance and rhythm", lede: "Rhythmic activities and folk dances for the gym."},
   {slug: "no-equipment-pe-games", key: "equipment", value: "none", title: "PE Games with No Equipment", h1: "No equipment needed", lede: "Games you can start right now with nothing but space."},
   {slug: "games-from-around-the-world", key: "origin", value: true, title: "PE Games from Around the World", h1: "Games from around the world", lede: "Traditional games and dances from many cultures, with notes on where each one comes from."},
+  {slug: "seated-pe-games", key: "access", value: "seated", title: "Seated and Wheelchair-Friendly PE Games", h1: "Seated and wheelchair-friendly games", lede: "Games that can be played fully seated or from a wheelchair with simple changes."},
+  {slug: "low-stimulation-pe-games", key: "access", value: "calm", title: "Calm, Low-Stimulation PE Games", h1: "Calm and lower stimulation games", lede: "Lower intensity games in small groups or pairs, a good fit for students who find loud, busy games overwhelming."},
+  {slug: "non-contact-pe-games", key: "access", value: "noncontact", title: "Non-Contact PE Games", h1: "Non-contact games", lede: "Games with no tagging or body contact."},
   {slug: "small-space-pe-games", key: "space", value: "small", title: "PE Games for Small Spaces and Classrooms", h1: "Small space games", lede: "Games that work in a classroom, hallway, or a small corner of the gym."}
 ];

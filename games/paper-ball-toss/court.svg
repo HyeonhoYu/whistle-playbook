@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-label="Diagram of Paper Ball Target Toss" class="court mini">
+    <defs><style>.pn{font:700 20px sans-serif;fill:#fff;text-anchor:middle}</style>
+      <pattern id="planks" width="1000" height="60" patternUnits="userSpaceOnUse"><rect width="1000" height="30" fill="#CF9C5A" opacity=".45"/></pattern>
+      <marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#18221D"/></marker>
+      <marker id="ahw" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#F4F6F1"/></marker>
+    </defs>
+    <rect width="1000" height="600" fill="#D9A867"/><rect width="1000" height="600" fill="url(#planks)"/><g><rect x="470" y="80" width="60" height="60" rx="6" fill="#FFFFFF" fill-opacity=".22" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8"/></g><line x1="380" y1="220" x2="620" y2="220" stroke="#F4F6F1" stroke-width="5" stroke-dasharray="14 10"/><line x1="340" y1="320" x2="660" y2="320" stroke="#F4F6F1" stroke-width="5" stroke-dasharray="14 10"/><line x1="300" y1="420" x2="700" y2="420" stroke="#F4F6F1" stroke-width="5" stroke-dasharray="14 10"/><g><circle cx="500" cy="450" r="20" fill="#2F6FD6" stroke="#18221D" stroke-width="3"/></g><path d="M500 430Q480 250 500 120" fill="none" stroke="#F4F6F1" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round" marker-end="url(#ahw)"/></svg>

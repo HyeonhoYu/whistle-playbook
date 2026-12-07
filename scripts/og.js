@@ -7,7 +7,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_PATH || "playwright");
 
 const ROOT = path.resolve(__dirname, "..");
 const ctx = {Math, console}; vm.createContext(ctx);
-["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/games-classic-2.js", "js/court.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx));
+["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/games-classic-2.js", "js/games-3.js", "js/court.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx));
 vm.runInContext("this.X = {GAMES, labelOf, courtSVG};", ctx);
 const {GAMES, labelOf, courtSVG} = ctx.X;
 const only = process.argv.slice(2);

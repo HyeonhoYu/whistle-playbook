@@ -14,11 +14,12 @@ const SITE = "https://hyeonhoyu.github.io/whistle-playbook/";
 const ctx = {Math, console};
 vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, {filename: f});
-const DATA = ["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/games-classic-2.js"];
-[...DATA, "js/court.js"].forEach(load);
+const DATA = ["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/games-classic-2.js", "js/games-3.js"];
+[...DATA, "js/court.js", "js/adapt.js"].forEach(load);
 for (const f of fs.existsSync(path.join(ROOT, "js/i18n")) ? fs.readdirSync(path.join(ROOT, "js/i18n")) : []) load("js/i18n/" + f);
-vm.runInContext("this.X = {LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
-const {LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, GAME_TEXT} = ctx.X;
+vm.runInContext("this.X = {LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
+const {LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT} = ctx.X;
+GAMES.forEach(g => { g.access = accessTags(g); });
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const write = (rel, s) => { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, s); };
@@ -72,12 +73,17 @@ ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="${rel}" aria-label="${t.siteName} home"><img class="avatar" src="${rel}assets/img/head.webp" alt="" width="36" height="36"><span class="brandtext">${t.siteName}<small>${t.siteTag}</small></span></a>
-  <nav><a href="${rel}">${t.navGames}</a><a href="${rel}browse/">${t.navBrowse}</a><a href="${rel}cards/">${t.navCards}</a><a href="${rel}about/">${t.navAbout}</a></nav>
+  <nav><a href="${rel}">${t.navGames}</a><a href="${rel}browse/">${t.navBrowse}</a><a href="${rel}adaptive-pe/">${t.navAdaptive}</a><a href="${rel}cards/">${t.navCards}</a><a href="${rel}about/">${t.navAbout}</a></nav>
 </div></header>
 <main>`;
 }
 function foot({t, rel, scripts = []}) {
   return `</main>
+<section class="support" aria-labelledby="supportTitle"><div class="wrap"><div class="support-card">
+  <img class="supportimg" src="${rel}assets/img/referee.webp" alt="" width="433" height="640" loading="lazy">
+  <div><h2 id="supportTitle">${t.coffeeTitle}</h2><p>${t.coffeeText}</p>
+  <a class="bmc" href="https://buymeacoffee.com/henryyu" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3c-2 2 2 3 0 5M16 3c-2 2 2 3 0 5" fill="none" stroke="#18221D" stroke-width="2" stroke-linecap="round"/><path d="M5 11h18l-2 16c0 1.5-1 2-2.5 2h-9C8 29 7 28.5 7 27z" fill="#F7F3E6" stroke="#18221D" stroke-width="2.4" stroke-linejoin="round"/><path d="M23 14c4-1 6 2 5 5s-4 4-6 3.5" fill="none" stroke="#18221D" stroke-width="2.4" stroke-linecap="round"/></svg>${t.coffeeBtn}</a></div>
+</div></div></section>
 <footer><div class="wrap">
   <p>${t.footer}</p>
   <p>${t.sister}: <a href="${WHISTLE_URL}" target="_blank" rel="noopener">Whistle: Rules Made Easy</a> &middot; <a href="https://buymeacoffee.com/henryyu" target="_blank" rel="noopener">${t.coffee}</a></p>
@@ -102,6 +108,8 @@ function card(g, t, rel) {
 function inCollection(g, c) {
   if (c.key === "equipment") return g.equipment.includes(c.value);
   if (c.key === "origin") return !!g.origin;
+  if (c.key === "ids") return c.value.includes(g.id);
+  if (c.key === "access") return g.access.includes(c.value);
   return g[c.key].includes(c.value);
 }
 
@@ -140,13 +148,14 @@ function buildLang(lang) {
   <details class="filters" id="filtersBox" open>
     <summary>${t.filters}</summary>
     <div id="filters">${FILTERS.map(f => `
-      <div class="fgroup"><h3>${f.label}${f.mode === "subset" ? `<small>${t.subsetHint}</small>` : ""}</h3><div class="chips">
+      <div class="fgroup"><h3>${f.label}${f.mode === "subset" ? `<small>${t.subsetHint}</small>` : f.hint ? `<small>${f.hint}</small>` : ""}</h3><div class="chips">
         ${f.options.map(([v, l]) => `<button type="button" class="chip" aria-pressed="false" data-k="${f.key}" data-v="${v}">${l}</button>`).join("")}
       </div></div>`).join("")}</div>
   </details>
   <div class="resultbar"><span id="count" aria-live="polite">${t.all(games.length)}</span><span class="rbtns"><button class="linkbtn" id="printThese" type="button">${t.printThese}</button><button class="linkbtn" id="clear" type="button" hidden>${t.clearAll}</button></span></div>
   <div class="grid" id="grid">${games.map(g => card(g, t, rel)).join("")}</div>
   <p class="empty" id="empty" hidden>${t.empty}</p>
+  <div class="morebar"><button type="button" class="btn primary" id="more" hidden>${t.showMore}</button></div>
   ${browseBlock(t, rel)}
 </div>` + foot({t, rel, scripts: ["js/taxonomy.js", "js/site.js"]});
     write(P + "index.html", html);
@@ -228,6 +237,12 @@ function buildLang(lang) {
     <div class="vtabs" role="tablist">${V.map(([k, l], j) => `<button type="button" role="tab" class="vtab" aria-selected="${j === 0}" aria-controls="v-${k}">${l}</button>`).join("")}</div>
     ${V.map(([k, l], j) => `<div class="vpanel" role="tabpanel" id="v-${k}"${j ? " hidden" : ""}><b class="vlabel">${l}:</b> ${esc(g.variations[k])}</div>`).join("")}
   </section>
+  <section class="block include" id="include">
+    <h2>${t.includeTitle}</h2>
+    <p class="lede">${t.includeLede} <a href="${rel}adaptive-pe/">${t.includeGuide}</a></p>
+    <div class="inclgrid">${(() => { const n = adaptNotes(g); return ADAPT_AREAS.map(([k, label, who]) => `<div class="incl"><h3>${label}</h3><p class="who">${who}</p><ul>${n[k].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join(""); })()}</div>
+    <p class="inclown"><b>${t.includeGame}:</b> ${esc(g.variations.inclusive)}</p>
+  </section>
   <section class="block"><h2>${t.lookFor}</h2><ul class="looks">${g.lookfors.map(l => `<li>${esc(l)}</li>`).join("")}</ul></section>
   <section class="block noprint"><h2>${t.tryNext}</h2><div class="grid">${[...related, ...more].map(x => card(x, t, rel)).join("")}</div></section>
   <nav class="pager noprint"><a href="${rel}games/${prev.id}/">${t.prev}: ${esc(prev.name)}</a><a href="${rel}games/${next.id}/">${t.next}: ${esc(next.name)}</a></nav>
@@ -271,6 +286,70 @@ function buildLang(lang) {
       </div>` + foot({t, rel, scripts: [...DATA, "js/court.js", "js/cards.js"]}));
   }
 
+  /* adaptive PE guide */
+  {
+    const rel = P ? "../../" : "../";
+    const url = `${base}adaptive-pe/`;
+    urls.push(url);
+    const coll = slug => COLLECTIONS.find(c => c.slug === slug);
+    const counts = k => games.filter(g => g.access.includes(k)).length;
+    const jsonld = [{"@context": "https://schema.org", "@type": "Article", headline: "Adaptive PE: How to Include Every Student in PE Games", url, inLanguage: lang, publisher: {"@type": "Organization", name: t.siteName, url: base}, image: SITE + "assets/og.png"}];
+    write(`${P}adaptive-pe/index.html`, head({t, lang, title: `Adaptive PE: How to Include Every Student in PE Games | ${t.siteName}`, desc: "A practical adaptive PE guide for K-12 teachers: the STEP method, ideas for students with mobility, vision, hearing, and sensory needs, equipment lists, and games that adapt easily.", url, image: SITE + "assets/og.png", rel, jsonld}) + `
+<div class="wrap about adaptive"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navAdaptive}</span></nav>
+  <h1>Adaptive PE: including every student</h1>
+  <div class="aboutgrid"><div>
+    <p class="lede">Every game in the Playbook has an "Including every student" section with ideas for mobility, vision, hearing, and sensory needs. This guide explains the thinking behind those ideas so you can adapt any activity on the spot.</p>
+    <h2>Start with the goal, not the rule</h2>
+    <p>Ask what the game is really teaching: dodging, sending an object to a target, teamwork, or fitness. Keep that goal for every student and change whatever else gets in the way. A student who rolls a ball down a ramp to a target is still learning aim and force.</p>
+    <h2>The STEP method</h2>
+    <p>When an activity does not work for a student, change one of four things:</p>
+    <ul class="plain">
+      <li><b>Space:</b> make the area smaller or larger, shorten distances, add safe zones, or mark boundaries with tape the student can feel.</li>
+      <li><b>Task:</b> change how the skill is done, such as rolling instead of throwing, walking instead of running, or more time.</li>
+      <li><b>Equipment:</b> use lighter, larger, softer, brighter, or sound-making equipment, ramps, noodles for reach, or chairs for support.</li>
+      <li><b>People:</b> change group size, add a partner or peer buddy, or give a role that still affects the outcome.</li>
+    </ul>
+    <h2>Mobility</h2>
+    <ul class="plain">
+      <li>Let students choose how to travel. Wheeling, walking, or moving with a partner all count.</li>
+      <li>Pool noodles extend reach for tagging and blocking. Ramps and chutes let students send balls and beanbags.</li>
+      <li>Give every exercise a seated version, and count effort rather than reps.</li>
+      <li>Avoid side jobs like "permanent scorekeeper." If a student keeps score, rotate the role through the class.</li>
+    </ul>
+    <h2>Vision</h2>
+    <ul class="plain">
+      <li>Use bell balls, beeping targets, and bright, high-contrast equipment.</li>
+      <li>Pair with a sighted guide using a short tether or an offered elbow.</li>
+      <li>Walk the space before play, and describe what you show.</li>
+      <li>Say the student's name before passing, and use a clap to mark a target.</li>
+    </ul>
+    <h2>Hearing</h2>
+    <ul class="plain">
+      <li>Pair every whistle with a visual signal: a raised hand, a flag, or the lights flicking off and on.</li>
+      <li>Demonstrate first, face the student when you speak, and post the rules where they can be seen.</li>
+      <li>For music games, show the stop with a scarf drop or let students feel the beat through the floor.</li>
+    </ul>
+    <h2>Sensory and attention</h2>
+    <ul class="plain">
+      <li>Preview new games, and show the steps on a picture card.</li>
+      <li>Say how long an activity lasts and give a warning before changes.</li>
+      <li>Offer a calm spot at the edge, noise-reducing headphones, and smaller group versions.</li>
+      <li>Short rounds with a clear start and end help every student, not only those with attention needs.</li>
+    </ul>
+    <h2>Equipment worth having</h2>
+    <p>Pool noodles, bell balls, a portable ramp or slide, oversized and foam balls, balloons and beach balls, floor tape, scarves, scooter boards, colored cards, and a light-up or flag signal.</p>
+    <h2>Games that adapt easily</h2>
+    <ul class="plain">
+      <li><a href="${rel}browse/${coll("seated-pe-games").slug}/">Seated and wheelchair-friendly games</a> (${counts("seated")})</li>
+      <li><a href="${rel}browse/${coll("low-stimulation-pe-games").slug}/">Calm and lower stimulation games</a> (${counts("calm")})</li>
+      <li><a href="${rel}browse/${coll("non-contact-pe-games").slug}/">Non-contact games</a> (${counts("noncontact")})</li>
+      <li><a href="${rel}?access=lowvision">Games easy to adapt for low vision</a> (${counts("lowvision")})</li>
+    </ul>
+    <p class="note">These ideas are general teaching suggestions. Each student's IEP or 504 plan, and their family and therapists, are the best guide to what works for them.</p>
+  </div><img class="aboutimg" src="${rel}assets/img/ref/direction.webp" alt="The referee cat pointing the way" width="360" height="420"></div>
+</div>` + foot({t, rel}));
+  }
+
   /* about */
   {
     const rel = P ? "../../" : "../";
@@ -309,7 +388,7 @@ function buildLang(lang) {
 }
 
 function browseBlock(t, rel) {
-  const group = key => COLLECTIONS.filter(c => c.key === key || (key === "skills" && ["equipment", "space", "origin"].includes(c.key)));
+  const group = key => COLLECTIONS.filter(c => c.key === key || (key === "skills" && ["equipment", "space", "origin", "access", "ids"].includes(c.key)));
   return `<section class="browseblock"><h2>${t.browseTitle}</h2><div class="browsecols">${["grades", "seasons", "skills"].map(k => `
     <div><h3>${t.browseBy[k]}</h3><ul>${group(k).map(c => `<li><a href="${rel}browse/${c.slug}/">${c.h1}</a></li>`).join("")}</ul></div>`).join("")}</div></section>`;
 }

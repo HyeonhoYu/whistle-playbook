@@ -22,7 +22,9 @@ js/strings.js          Interface text per language, and the /browse/ landing pag
 js/taxonomy.js         Grade bands, standards, filter options, legend labels
 js/games.js            Playbook originals (one object per game)
 js/games-classic.js    Classic games written in our own words (batch 1)
-js/games-classic-2.js  Classic and world games (batch 2). New batches: add a file and list it in DATA in scripts/build.js and scripts/og.js
+js/games-3.js          Batch 3: classroom, warm-ups, rope, dance, strength basics
+js/adapt.js            Inclusion notes and access filter tags, generated per game
+js/games-classic-2.js  Classic and world games (batch 2). New batches: add a file and list it in DATA in scripts/build.js and the list in scripts/og.js
 js/court.js            Draws a game's diagram as SVG on a 1000 x 600 board
 js/site.js             Library filters, saved games, variation tabs
 js/cards.js            Printable cards (/cards/?ids=a,b  ?saved=1  ?all=1)

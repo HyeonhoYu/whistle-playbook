@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-label="Diagram of Wall Bounce Juggle" class="court mini">
+    <defs><style>.pn{font:700 20px sans-serif;fill:#fff;text-anchor:middle}</style>
+      <pattern id="planks" width="1000" height="60" patternUnits="userSpaceOnUse"><rect width="1000" height="30" fill="#CF9C5A" opacity=".45"/></pattern>
+      <marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#18221D"/></marker>
+      <marker id="ahw" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#F4F6F1"/></marker>
+    </defs>
+    <rect width="1000" height="600" fill="#D9A867"/><rect width="1000" height="600" fill="url(#planks)"/><line x1="200" y1="80" x2="800" y2="80" stroke="#F4F6F1" stroke-width="5" /><g><circle cx="300" cy="300" r="20" fill="#2F6FD6" stroke="#18221D" stroke-width="3"/></g><g><circle cx="500" cy="300" r="20" fill="#2F6FD6" stroke="#18221D" stroke-width="3"/></g><g><circle cx="700" cy="300" r="20" fill="#2F6FD6" stroke="#18221D" stroke-width="3"/></g><path d="M500 290L500 90" fill="none" stroke="#F4F6F1" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round" marker-end="url(#ahw)"/><path d="M510 90L520 290" fill="none" stroke="#F4F6F1" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round" marker-end="url(#ahw)"/></svg>

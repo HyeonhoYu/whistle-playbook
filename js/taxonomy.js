@@ -26,12 +26,14 @@ const FILTERS = [
     ["pinnies", "Pinnies"], ["noodles", "Pool noodles"], ["scarves", "Scarves"], ["spots", "Poly spots"],
     ["balls", "Playground or foam balls"], ["basketballs", "Basketballs"], ["soccerballs", "Soccer balls"],
     ["frisbees", "Flying discs"], ["balloons", "Balloons or beach balls"], ["paddles", "Paddles or rackets"],
-    ["sticks", "Hockey sticks or putters"], ["ropes", "Jump ropes"], ["scooters", "Scooter boards"], ["mats", "Mats or tarps"], ["shuttles", "Shuttlecocks"], ["rhythmsticks", "Rhythm sticks"], ["cards", "Printed cards"], ["music", "Music"]]},
+    ["sticks", "Hockey sticks or putters"], ["ropes", "Jump ropes"], ["scooters", "Scooter boards"], ["mats", "Mats or tarps"], ["shuttles", "Shuttlecocks"], ["rhythmsticks", "Rhythm sticks"], ["ladder", "Agility ladder or tape"], ["bands", "Resistance bands"], ["weights", "Light weights or medicine balls"], ["cups", "Plastic cups"], ["drums", "Buckets or drums"], ["cards", "Printed cards"], ["music", "Music"]]},
   {key: "group", label: "Grouping", options: [["whole", "Whole class"], ["small", "Small groups"], ["partners", "Partners"]]},
   {key: "space", label: "Space", options: [["gym", "Gym"], ["outdoor", "Outdoors"], ["small", "Classroom or small space"]]},
   {key: "seasons", label: "Season or holiday", options: [
     ["any", "Any time"], ["fall", "Fall"], ["halloween", "Halloween"], ["winter", "Winter"],
-    ["valentines", "Valentine's Day"], ["spring", "Spring"], ["endyear", "End of year"]]}
+    ["valentines", "Valentine's Day"], ["spring", "Spring"], ["endyear", "End of year"]]},
+  {key: "access", label: "Inclusion", hint: "Games that adapt easily. Every game page has notes for including all students.", options: [
+    ["seated", "Can be played seated"], ["noncontact", "No tagging or contact"], ["calm", "Calm and lower stimulation"], ["lowvision", "Easy to adapt for low vision"]]}
 ];
 
 /* Diagram legend labels, by element type. */

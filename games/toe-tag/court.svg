@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-label="Diagram of Partner Toe Tag" class="court mini">
+    <defs><style>.pn{font:700 20px sans-serif;fill:#fff;text-anchor:middle}</style>
+      <pattern id="planks" width="1000" height="60" patternUnits="userSpaceOnUse"><rect width="1000" height="30" fill="#CF9C5A" opacity=".45"/></pattern>
+      <marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#18221D"/></marker>
+      <marker id="ahw" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#F4F6F1"/></marker>
+    </defs>
+    <rect width="1000" height="600" fill="#D9A867"/><rect width="1000" height="600" fill="url(#planks)"/><g><circle cx="450" cy="300" r="20" fill="#2F6FD6" stroke="#18221D" stroke-width="3"/></g><g><circle cx="550" cy="300" r="20" fill="#D64545" stroke="#18221D" stroke-width="3"/></g><g><circle cx="450" cy="450" r="20" fill="#2F6FD6" stroke="#18221D" stroke-width="3"/></g><g><circle cx="550" cy="450" r="20" fill="#D64545" stroke="#18221D" stroke-width="3"/></g></svg>
