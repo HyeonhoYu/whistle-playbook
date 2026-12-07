@@ -85,6 +85,7 @@ function foot({t, rel, scripts = []}) {
   <a class="bmc" href="https://buymeacoffee.com/henryyu" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3c-2 2 2 3 0 5M16 3c-2 2 2 3 0 5" fill="none" stroke="#18221D" stroke-width="2" stroke-linecap="round"/><path d="M5 11h18l-2 16c0 1.5-1 2-2.5 2h-9C8 29 7 28.5 7 27z" fill="#F7F3E6" stroke="#18221D" stroke-width="2.4" stroke-linejoin="round"/><path d="M23 14c4-1 6 2 5 5s-4 4-6 3.5" fill="none" stroke="#18221D" stroke-width="2.4" stroke-linecap="round"/></svg>${t.coffeeBtn}</a></div>
 </div></div></section>
 <footer><div class="wrap">
+  ${footLinks(t, rel)}
   <p>${t.footer}</p>
   <p>${t.sister}: <a href="${WHISTLE_URL}" target="_blank" rel="noopener">Whistle: Rules Made Easy</a> &middot; <a href="https://buymeacoffee.com/henryyu" target="_blank" rel="noopener">${t.coffee}</a></p>
 </div></footer>
@@ -156,7 +157,6 @@ function buildLang(lang) {
   <div class="grid" id="grid">${games.map(g => card(g, t, rel)).join("")}</div>
   <p class="empty" id="empty" hidden>${t.empty}</p>
   <div class="morebar"><button type="button" class="btn primary" id="more" hidden>${t.showMore}</button></div>
-  ${browseBlock(t, rel)}
 </div>` + foot({t, rel, scripts: ["js/taxonomy.js", "js/site.js"]});
     write(P + "index.html", html);
   }
@@ -268,7 +268,7 @@ function buildLang(lang) {
         `<div class="wrap browse"><nav class="crumbs"><a href="${rel2}">${t.allGames}</a> / <a href="${rel2}browse/">${t.navBrowse}</a> / <span>${c.h1}</span></nav>
         <h1>${c.h1}</h1><p class="lede">${c.lede}</p>
         <p class="resultbar"><span>${t.all(list.length)}</span><a class="linkbtn" href="${rel2}cards/?ids=${list.map(g => g.id).join(",")}">${t.printThese}</a></p>
-        <div class="grid">${list.map(g => card(g, t, rel2)).join("")}</div>${browseBlock(t, rel2, games)}</div>` + foot({t, rel: rel2, scripts: ["js/site.js"]}));
+        <div class="grid">${list.map(g => card(g, t, rel2)).join("")}</div></div>` + foot({t, rel: rel2, scripts: ["js/site.js"]}));
     }
   }
 
@@ -391,6 +391,12 @@ function browseBlock(t, rel) {
   const group = key => COLLECTIONS.filter(c => c.key === key || (key === "skills" && ["equipment", "space", "origin", "access", "ids"].includes(c.key)));
   return `<section class="browseblock"><h2>${t.browseTitle}</h2><div class="browsecols">${["grades", "seasons", "skills"].map(k => `
     <div><h3>${t.browseBy[k]}</h3><ul>${group(k).map(c => `<li><a href="${rel}browse/${c.slug}/">${c.h1}</a></li>`).join("")}</ul></div>`).join("")}</div></section>`;
+}
+
+function footLinks(t, rel) {
+  const group = key => COLLECTIONS.filter(c => c.key === key || (key === "skills" && ["equipment", "space", "origin", "access", "ids"].includes(c.key)));
+  return `<nav class="footlinks" aria-label="${t.browseTitle}">${["grades", "seasons", "skills"].map(k => `
+    <p><span>${t.browseBy[k]}:</span> ${group(k).map(c => `<a href="${rel}browse/${c.slug}/">${c.h1}</a>`).join(" &middot; ")}</p>`).join("")}</nav>`;
 }
 
 /* ---------- run ---------- */
