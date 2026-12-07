@@ -14,7 +14,8 @@ const SITE = "https://hyeonhoyu.github.io/whistle-playbook/";
 const ctx = {Math, console};
 vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, {filename: f});
-["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/court.js"].forEach(load);
+const DATA = ["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/games-classic-2.js"];
+[...DATA, "js/court.js"].forEach(load);
 for (const f of fs.existsSync(path.join(ROOT, "js/i18n")) ? fs.readdirSync(path.join(ROOT, "js/i18n")) : []) load("js/i18n/" + f);
 vm.runInContext("this.X = {LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
 const {LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, GAME_TEXT} = ctx.X;
@@ -100,6 +101,7 @@ function card(g, t, rel) {
 
 function inCollection(g, c) {
   if (c.key === "equipment") return g.equipment.includes(c.value);
+  if (c.key === "origin") return !!g.origin;
   return g[c.key].includes(c.value);
 }
 
@@ -266,7 +268,7 @@ function buildLang(lang) {
           <div class="cardsbtns"><a class="btn" href="?all=1">${t.cardsAllBtn}</a><a class="btn" href="?saved=1">${t.cardsSavedBtn}</a><button class="btn primary" type="button" id="doPrint">${t.cardsPrintBtn}</button></div></div>
         <p id="cardsCount" class="noprint"></p>
         <div id="cards"></div>
-      </div>` + foot({t, rel, scripts: ["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/court.js", "js/cards.js"]}));
+      </div>` + foot({t, rel, scripts: [...DATA, "js/court.js", "js/cards.js"]}));
   }
 
   /* about */
@@ -307,7 +309,7 @@ function buildLang(lang) {
 }
 
 function browseBlock(t, rel) {
-  const group = key => COLLECTIONS.filter(c => c.key === key || (key === "skills" && ["equipment", "space"].includes(c.key)));
+  const group = key => COLLECTIONS.filter(c => c.key === key || (key === "skills" && ["equipment", "space", "origin"].includes(c.key)));
   return `<section class="browseblock"><h2>${t.browseTitle}</h2><div class="browsecols">${["grades", "seasons", "skills"].map(k => `
     <div><h3>${t.browseBy[k]}</h3><ul>${group(k).map(c => `<li><a href="${rel}browse/${c.slug}/">${c.h1}</a></li>`).join("")}</ul></div>`).join("")}</div></section>`;
 }

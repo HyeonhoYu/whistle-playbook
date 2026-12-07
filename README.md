@@ -21,7 +21,8 @@ node scripts/og.js [game-id ...]      # 1200 x 630 share images (needs Playwrigh
 js/strings.js          Interface text per language, and the /browse/ landing pages
 js/taxonomy.js         Grade bands, standards, filter options, legend labels
 js/games.js            Playbook originals (one object per game)
-js/games-classic.js    Classic games written in our own words
+js/games-classic.js    Classic games written in our own words (batch 1)
+js/games-classic-2.js  Classic and world games (batch 2). New batches: add a file and list it in DATA in scripts/build.js and scripts/og.js
 js/court.js            Draws a game's diagram as SVG on a 1000 x 600 board
 js/site.js             Library filters, saved games, variation tabs
 js/cards.js            Printable cards (/cards/?ids=a,b  ?saved=1  ?all=1)

@@ -26,7 +26,7 @@ const FILTERS = [
     ["pinnies", "Pinnies"], ["noodles", "Pool noodles"], ["scarves", "Scarves"], ["spots", "Poly spots"],
     ["balls", "Playground or foam balls"], ["basketballs", "Basketballs"], ["soccerballs", "Soccer balls"],
     ["frisbees", "Flying discs"], ["balloons", "Balloons or beach balls"], ["paddles", "Paddles or rackets"],
-    ["sticks", "Hockey sticks"], ["ropes", "Jump ropes"], ["cards", "Printed cards"], ["music", "Music"]]},
+    ["sticks", "Hockey sticks or putters"], ["ropes", "Jump ropes"], ["scooters", "Scooter boards"], ["mats", "Mats or tarps"], ["shuttles", "Shuttlecocks"], ["rhythmsticks", "Rhythm sticks"], ["cards", "Printed cards"], ["music", "Music"]]},
   {key: "group", label: "Grouping", options: [["whole", "Whole class"], ["small", "Small groups"], ["partners", "Partners"]]},
   {key: "space", label: "Space", options: [["gym", "Gym"], ["outdoor", "Outdoors"], ["small", "Classroom or small space"]]},
   {key: "seasons", label: "Season or holiday", options: [

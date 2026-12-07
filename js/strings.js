@@ -63,5 +63,6 @@ const COLLECTIONS = [
   {slug: "jump-rope-games", key: "skills", value: "rope", title: "Jump Rope Games for PE", h1: "Jump rope games", lede: "Single rope, long rope, and jump band activities."},
   {slug: "dance-and-rhythm-games", key: "skills", value: "dance", title: "Dance and Rhythm Activities for PE", h1: "Dance and rhythm", lede: "Rhythmic activities and folk dances for the gym."},
   {slug: "no-equipment-pe-games", key: "equipment", value: "none", title: "PE Games with No Equipment", h1: "No equipment needed", lede: "Games you can start right now with nothing but space."},
+  {slug: "games-from-around-the-world", key: "origin", value: true, title: "PE Games from Around the World", h1: "Games from around the world", lede: "Traditional games and dances from many cultures, with notes on where each one comes from."},
   {slug: "small-space-pe-games", key: "space", value: "small", title: "PE Games for Small Spaces and Classrooms", h1: "Small space games", lede: "Games that work in a classroom, hallway, or a small corner of the gym."}
 ];
