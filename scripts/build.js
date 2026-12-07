@@ -95,6 +95,7 @@ ${scripts.map(s => `<script src="${rel}${s}"></script>`).join("\n")}
 `;
 }
 
+const PROJ_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 17v4M10 8.5v5l4.5-2.5z" stroke="currentColor" stroke-width="2" fill="currentColor" stroke-linejoin="round"/></svg>`;
 function card(g, t, rel) {
   return `<a class="card" href="${rel}games/${g.id}/" data-id="${g.id}" ${filterAttr(g)} data-text="${esc([g.name, g.tagline, ...(g.also || []), ...g.skills.map(s => labelOf("skills", s)), ...g.seasons.map(s => labelOf("seasons", s))].join(" ").toLowerCase())}">
     <div class="thumb"><img src="${rel}games/${g.id}/court.svg" alt="" loading="lazy" width="1000" height="600"></div>
@@ -103,6 +104,7 @@ function card(g, t, rel) {
       <h3>${esc(g.name)}</h3>
       <p class="blurb">${esc(g.tagline)}</p>
       <div class="meta"><span>${g.minutes} ${t.min}</span><span>${t.intensityLabels[g.intensity]} ${t.intensity}</span><span>${labelOf("skills", g.skills[0])}</span></div>
+      <span class="projbtn" role="link" tabindex="0" data-href="${rel}games/${g.id}/teach/">${PROJ_ICON}${t.teachBtn}</span>
     </div></a>`;
 }
 
@@ -138,6 +140,7 @@ function buildLang(lang) {
       <p class="kicker">${t.heroKicker} <a href="${WHISTLE_URL}" target="_blank" rel="noopener">Whistle: Rules Made Easy</a></p>
       <h1>${t.heroTitle}</h1>
       <p class="lede">${t.heroLede(games.length)}</p>
+      <p class="newnote"><b>${t.teachNewLabel}</b> ${t.teachNew}</p>
     </div>
     <figure class="ref"><img src="${rel}assets/img/referee.webp" alt="An orange tabby cat in a striped referee shirt, waving and holding a whistle" width="433" height="640">
       <figcaption class="bubble">${t.heroBubble}</figcaption></figure>

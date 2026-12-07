@@ -248,3 +248,8 @@ footer p{margin:0 0 6px}
 }
 .teachbtn{display:inline-flex;align-items:center;gap:10px;margin-top:12px}
 .teachbtn svg{width:24px;height:24px}
+.projbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:6px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:.9rem;cursor:pointer}
+.projbtn svg{width:18px;height:18px}
+.projbtn:hover{background:var(--turf)}
+.newnote{margin-top:14px;padding:10px 14px;border-left:5px solid var(--yellow);background:var(--surface);border-radius:6px;font-size:.98rem;max-width:620px}
+@media print{.projbtn{display:none}}

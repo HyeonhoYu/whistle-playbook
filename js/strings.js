@@ -39,7 +39,7 @@ const UI = {
     notFound: "That page is not in the playbook.",
     pageGameTitle: g => `${g.name}: PE Game for Grades ${g.gradeText}`,
     pageGameDesc: g => `${g.tagline} A ${g.minutes} minute PE game for grades ${g.gradeText} with a court diagram, teaching cues, and easier, harder, small space, and inclusive versions.`,
-    teachBtn: "Projector mode", teachHint: "Full screen view for teaching: moving court, timer, teams, and score.",
+    teachBtn: "Projector mode", teachNewLabel: "New: Projector mode.", teachNew: "Teach any game from the big screen with a moving court, timer, random teams, scoreboard, and freeze signal. Press Projector mode on a game card.", teachHint: "Full screen view for teaching: moving court, timer, teams, and score.",
     teach: {
       title: "Projector mode", back: "Back to game", playCourt: "Play the court", pause: "Pause", resume: "Resume", start: "Start", reset: "Reset",
       speedNormal: "Speed: normal", speedSlow: "Speed: slow", resetCourt: "Back to start",

@@ -12,6 +12,10 @@
   const mine = saved.get();
   document.querySelectorAll(".card[data-id]").forEach(c => { if(mine.has(c.dataset.id)){ const b = c.querySelector(".badge.saved"); if(b) b.hidden = false; } });
 
+  /* Projector mode button inside a card: the card itself is a link, so this one is handled here. */
+  document.addEventListener("click", e => { const b = e.target.closest(".projbtn"); if(b){ e.preventDefault(); e.stopPropagation(); location.href = b.dataset.href; } });
+  document.addEventListener("keydown", e => { const b = e.target.closest && e.target.closest(".projbtn"); if(b && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); e.stopPropagation(); location.href = b.dataset.href; } });
+
   /* ---------- library ---------- */
   const grid = document.getElementById("grid");
   if(grid && typeof FILTERS !== "undefined"){
