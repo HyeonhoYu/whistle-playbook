@@ -21,6 +21,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
 .lede{max-width:62ch;color:var(--muted);font-size:1.08rem}
+[hidden]{display:none !important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* header */
@@ -70,7 +71,7 @@ button{font:inherit;color:inherit}
 .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;transition:transform .12s,box-shadow .12s}
 .card:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.08)}
 .thumb{background:var(--turf-dark);padding:8px}
-.thumb svg{display:block;width:100%;height:auto;border-radius:4px}
+.thumb svg,.thumb img{display:block;width:100%;height:auto;border-radius:4px;aspect-ratio:5/3}
 .cardbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h3{font-size:1.55rem}
 .blurb{color:var(--muted);font-size:.95rem;margin:0}
@@ -85,8 +86,42 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion: reduce){.card{transition:none}}
 
 /* game page */
-.back{display:inline-block;margin-top:22px;color:var(--muted);text-decoration:none;font-weight:500}
-.back:hover{color:var(--ink)}
+.crumbs{margin-top:22px;color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted);text-decoration:none;font-weight:500}
+.crumbs a:hover{color:var(--ink);text-decoration:underline}
+.also{color:var(--muted);margin:6px 0 0;font-size:.95rem}
+a.badge{text-decoration:none}
+.badge.kind{background:var(--chip);color:var(--ink)}
+.vlabel{display:none}
+.rbtns{display:flex;gap:18px}
+.panel a{color:inherit}
+.browseblock{border-top:1px solid var(--line);padding:30px 0 50px}
+.browsecols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.browsecols ul{list-style:none;padding:0;margin:8px 0 0}
+.browsecols li{padding:4px 0}
+.browsecols a{color:var(--ink)}
+@media (max-width:760px){.browsecols{grid-template-columns:1fr}}
+.browse h1{font-size:clamp(2.6rem,7vw,4.6rem);margin:12px 0 10px}
+.browse .grid{padding-bottom:20px}
+.cardspage h1{font-size:clamp(2.4rem,6vw,4rem);margin:18px 0 6px}
+.cardsbar{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.cardsbtns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{text-decoration:none;display:inline-block}
+.btn.primary{background:var(--ink);color:var(--bg)}
+#cards{display:grid;gap:20px;padding:10px 0 50px}
+.pcard{background:#fff;color:#18221D;border:2px solid #18221D;border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:8px;font-size:.9rem;line-height:1.35;max-width:880px}
+.pcard header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:3px solid #2A6B3F;padding-bottom:6px}
+.pcard h2{font-size:1.9rem;margin:0}
+.pmeta{color:#56635B;font-weight:600;font-size:.85rem;text-align:right}
+.pbody{display:grid;grid-template-columns:1fr 1.15fr;gap:16px}
+.pcourt svg{display:block;width:100%;height:auto;border-radius:6px;border:1px solid #D3DACF}
+.pleft p{margin:6px 0 0}
+.pright h3{font-size:1.1rem;margin:0 0 4px;color:#2A6B3F}
+.pright ol{margin:0 0 8px;padding-left:18px}
+.pright li{margin-bottom:2px}
+.pright p{margin:0 0 6px}
+.pvars{border-top:1px dashed #D3DACF;padding-top:6px}
+.pcard footer{border:0;padding:0;margin-top:auto;color:#56635B;font-size:.75rem}
 .game-hero{display:grid;grid-template-columns:1fr 230px;gap:28px;align-items:end;padding:14px 0 22px}
 .game-hero h1{font-size:clamp(2.8rem,8vw,5.4rem);font-weight:700;letter-spacing:-.01em;margin-top:10px}
 .game-hero .lede{margin-top:10px;color:var(--ink);opacity:.85}
@@ -148,7 +183,6 @@ section.block{padding:40px 0 4px}
 .vtab{border:2px solid var(--ink);background:var(--surface);padding:7px 16px;border-radius:999px;cursor:pointer;font-weight:600}
 .vtab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .vpanel{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--yellow);border-radius:8px;padding:18px 20px;font-size:1.08rem;max-width:80ch;min-height:84px}
-.vprint{display:none}
 .pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0 50px;border-top:1px solid var(--line);margin-top:30px}
 .pager a{font-weight:600;text-decoration:none;padding-top:14px}
 .pager a:hover{text-decoration:underline}
@@ -168,8 +202,9 @@ footer p{margin:0 0 6px}
 
 /* print: one clean game sheet */
 @media print{
-  .top,footer,.back,.actions,.noprint,.vtabs,.vpanel,.whistlelink a{display:none !important}
-  .vprint{display:block}
+  .top,footer,.crumbs,.actions,.noprint,.vtabs,.whistlelink a{display:none !important}
+  .game .vpanel[hidden]{display:block !important}
+  .vpanel{border:0;padding:4px 0;min-height:0}
   body{background:#fff;color:#000;font-size:12pt}
   section.block{padding:14px 0 0;break-inside:avoid}
   .game-hero{grid-template-columns:1fr 120px;padding:0 0 10px}
@@ -178,4 +213,10 @@ footer p{margin:0 0 6px}
   .goalgrid{grid-template-columns:repeat(3,1fr)}
   .goal.eq{background:#fff;color:#000;border:2px solid #000}
   .fieldbox{padding:0;background:none}
+  @page{size:letter;margin:0.35in}
+  .cardspage{padding:0;max-width:none}
+  #cards{display:block;padding:0}
+  .pcard{height:4.95in;overflow:hidden;gap:4px;padding:12px 16px;margin:0 0 .15in;break-inside:avoid;font-size:8.6pt;max-width:none;border-radius:8px}
+  .pcard:nth-child(2n){break-after:page;margin-bottom:0}
+  .pcard h2{font-size:20pt}
 }

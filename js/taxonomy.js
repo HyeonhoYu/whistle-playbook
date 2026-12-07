@@ -20,7 +20,7 @@ const FILTERS = [
     ["locomotor", "Locomotor"], ["tag", "Tag and fleeing"], ["throwcatch", "Throw and catch"],
     ["kick", "Kicking and feet"], ["dribble", "Dribbling"], ["strike", "Striking"],
     ["balance", "Balance and body control"], ["fitness", "Fitness"], ["coop", "Teamwork"],
-    ["strategy", "Game strategy"], ["rope", "Jump rope"]]},
+    ["strategy", "Game strategy"], ["rope", "Jump rope"], ["dance", "Dance and rhythm"]]},
   {key: "equipment", label: "Equipment you have", mode: "subset", options: [
     ["none", "Nothing at all"], ["cones", "Cones"], ["hoops", "Hula hoops"], ["beanbags", "Beanbags"],
     ["pinnies", "Pinnies"], ["noodles", "Pool noodles"], ["scarves", "Scarves"], ["spots", "Poly spots"],

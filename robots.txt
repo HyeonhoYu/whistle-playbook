@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hyeonhoyu.github.io/whistle-playbook/sitemap.xml

@@ -4,23 +4,42 @@ Original PE games for K-12 teachers. Each game has a court diagram, setup steps,
 
 Sister site to [Whistle: Rules Made Easy](https://hyeonhoyu.github.io/whistle-sports-rulebook/). The referee cat characters come from Whistle.
 
-Plain HTML, CSS, and JavaScript. No build step. Served by GitHub Pages from `main` at the repository root.
+Plain HTML, CSS, and JavaScript, served by GitHub Pages from `main` at the repository root. Every game has its own static page so search engines can find it.
+
+## Build
+
+The pages are generated from the data files and committed. After changing any game or text:
+
+```
+node scripts/build.js                 # all HTML pages, court thumbnails, sitemap.xml, robots.txt
+node scripts/og.js [game-id ...]      # 1200 x 630 share images (needs Playwright)
+```
 
 ## Folder layout
 
 ```
-index.html        Page shell
-css/style.css     All styles, including print styles for a one-page game sheet
-js/taxonomy.js    Shared vocabulary: grade bands, standards, filter options, legend labels
-js/games.js       The game library (one object per game)
-js/court.js       Draws a game's diagram as SVG on a 1000 x 600 board
-js/app.js         Library page, game page, about page, and the router
-assets/img/       Character images from Whistle
+js/strings.js          Interface text per language, and the /browse/ landing pages
+js/taxonomy.js         Grade bands, standards, filter options, legend labels
+js/games.js            Playbook originals (one object per game)
+js/games-classic.js    Classic games written in our own words
+js/court.js            Draws a game's diagram as SVG on a 1000 x 600 board
+js/site.js             Library filters, saved games, variation tabs
+js/cards.js            Printable cards (/cards/?ids=a,b  ?saved=1  ?all=1)
+scripts/               build.js and og.js
+css/style.css          All styles, including print styles for game pages and cards
+index.html, games/, browse/, cards/, about/, sitemap.xml, robots.txt   generated, do not edit by hand
+assets/img/            Character images from Whistle
 ```
+
+## Adding a language
+
+1. Add the language to `LANGS` in `js/strings.js` (for example `es: {name: "Espanol", path: "es/", htmlLang: "es"}`) and copy the `en` block in `UI` to `es`.
+2. Create `js/i18n/games.es.js` with `var GAME_TEXT = GAME_TEXT || {}; GAME_TEXT.es = { "four-square": {name, tagline, setup, play, ...} };` Only text fields are needed; the build falls back to English for anything missing.
+3. Run the build. Pages appear under `/es/`.
 
 ## Add a game
 
-Copy any object in `js/games.js`, give it a new `id`, and fill in the fields. Filter values must be keys from `js/taxonomy.js`. The header comment in `games.js` describes every field.
+Copy any object in `js/games.js` or `js/games-classic.js`, give it a new `id`, and fill in the fields. Then run the build. Filter values must be keys from `js/taxonomy.js`. The header comment in `games.js` describes every field.
 
 Diagram elements (x from 0 to 1000, y from 0 to 600):
 
