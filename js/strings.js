@@ -7,11 +7,11 @@ const LANGS = {en: {name: "English", path: "", htmlLang: "en"}};
 const UI = {
   en: {
     siteName: "Whistle Playbook",
-    siteTag: "PE games for K-12",
+    siteTag: "Physical Education games for K-12",
     siteDesc: "Free PE games for K-12 teachers with court diagrams, SHAPE America standards, I can statements, and ready-made adaptations for every class.",
     navGames: "Games", navBrowse: "Browse", navCards: "Print cards", navAbout: "About", navRules: "Rules",
     heroKicker: "A sister site to", heroTitle: "Games ready for Monday.",
-    heroLede: n => `${n} free PE games for grades K-12, each with a court diagram, standards, I can statements, and four ways to adapt it. Filter by what you teach, what you have, and how much room you've got.`,
+    heroLede: n => `${n} free Physical Education games for grades K-12, each with a court diagram, standards, I can statements, and four ways to adapt it. Filter by what you teach, what you have, and how much room you've got.`,
     heroBubble: "Tell me what you have. I'll find a game.",
     search: "Search by name, skill, or holiday", savedOnly: "My saved games", filters: "Filters",
     subsetHint: "Shows games that need only what you pick", clearAll: "Clear all",
