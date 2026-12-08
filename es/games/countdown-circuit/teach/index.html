@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuito cuenta atrás: Modo proyector | Whistle Playbook</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../../../assets/img/head.webp">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../css/teach.css">
+</head>
+<body>
+<header class="tbar">
+  <a class="tback" href="../" aria-label="Volver al juego"><img src="../../../../assets/img/head.webp" alt="" width="40" height="40"><span><b>Circuito cuenta atrás</b><small>Grados K-2, 3-5, 6-8, 9-12 &middot; 20 minutos</small></span></a>
+  <button type="button" class="tmini" id="tmini" hidden><span>Cronómetro</span><b>0:00</b></button>
+  <button type="button" class="smini" id="smini" hidden aria-label="Marcador"></button>
+  <nav class="tools">
+    <button type="button" data-open="timer" aria-pressed="false">Cronómetro</button>
+    <button type="button" data-open="teams" aria-pressed="false">Equipos</button>
+    <button type="button" data-open="score" aria-pressed="false">Marcador</button>
+    <button type="button" class="freezebtn" id="freezeBtn">Alto</button>
+  </nav>
+</header>
+<main class="stage">
+  <section class="courtbox">
+    <div id="court"></div>
+    <div class="cctrl"><button type="button" class="tbtn primary" id="anim" aria-pressed="false">Animar la cancha</button><button type="button" class="tbtn" id="resetCourt">Volver al inicio</button><button type="button" class="tbtn" id="speed">Velocidad: normal</button></div>
+  </section>
+  <section class="slides">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="slidebody" id="slidebody" aria-live="polite"></div>
+    <div class="snav"><button type="button" class="tbtn" id="prev">Atrás</button><span id="slidecount"></span><button type="button" class="tbtn primary" id="next">Siguiente</button></div>
+  </section>
+</main>
+<footer class="tfoot">
+  <button type="button" class="tlink" id="sound"></button>
+  <button type="button" class="tlink" id="fs">Pantalla completa</button>
+  <button type="button" class="tlink" id="help">Teclas</button>
+  <p id="keys" hidden>Flechas derecha e izquierda: siguiente y atrás. Espacio: animar la cancha. T: iniciar o pausar el cronómetro. F: alto. 1, 2, 3: cronómetro, equipos, marcador. Esc: cerrar un panel.</p>
+  <a class="tlink" href="../">Volver al juego</a>
+</footer>
+<div class="panels" id="panels" hidden>
+  <section class="panel" id="p-timer" hidden aria-label="Cronómetro">
+    <button type="button" class="pclose" aria-label="Cerrar">Cerrar</button>
+    <p class="tround" id="tround"></p>
+    <div class="tbig" id="tbig">0:00</div>
+    <div class="trow"><button type="button" class="tbtn primary huge" id="tstart">Iniciar</button><button type="button" class="tbtn huge" id="treset">Reiniciar</button></div>
+    <div class="tset">
+      <div><span>Duración</span><button type="button" class="chipbtn" data-adj="-60">-1 min</button><button type="button" class="chipbtn" data-adj="-10">-10</button><b id="tlen"></b><button type="button" class="chipbtn" data-adj="10">+10</button><button type="button" class="chipbtn" data-adj="60">+1 min</button></div>
+      <div class="presets" id="presets"></div>
+      <div><span>Rondas</span><button type="button" class="chipbtn" data-rounds="-1">-</button><b id="trounds"></b><button type="button" class="chipbtn" data-rounds="1">+</button><span>Tiempo de rotación</span><button type="button" class="chipbtn" data-rest="-1">-</button><b id="trest"></b><button type="button" class="chipbtn" data-rest="1">+</button></div>
+    </div>
+  </section>
+  <section class="panel" id="p-teams" hidden aria-label="Equipos">
+    <button type="button" class="pclose" aria-label="Cerrar">Cerrar</button>
+    <h2>Equipos</h2>
+    <div class="tform">
+      <label>Número de estudiantes <input type="number" id="nstudents" min="2" max="60"></label>
+      <label>Número de equipos <input type="number" id="nteams" min="2" max="8"></label>
+      <button type="button" class="tbtn primary" id="maketeams">Formar equipos</button>
+      <button type="button" class="tlink" id="rosterToggle">Usar nombres</button>
+    </div>
+    <div id="rosterwrap" hidden><textarea id="roster" rows="4" placeholder="Ana&#10;Ben&#10;Chloe"></textarea><p class="hint">Un nombre por línea, o separados por comas. Los nombres se quedan solo en esta computadora.</p></div>
+    <p class="hint">¿Sin nombres? Los estudiantes se numeran y cada número va al equipo indicado.</p>
+    <div class="teamsout" id="teamsout"></div>
+  </section>
+  <section class="panel" id="p-score" hidden aria-label="Marcador">
+    <button type="button" class="pclose" aria-label="Cerrar">Cerrar</button>
+    <div class="board" id="board"></div>
+    <div class="trow small"><button type="button" class="tlink" id="sremove">Quitar equipo</button><button type="button" class="tlink" id="sadd">Añadir equipo</button><button type="button" class="tlink" id="sreset">Reiniciar</button></div>
+  </section>
+</div>
+<div class="freeze" id="freeze" hidden tabindex="-1" role="alertdialog" aria-label="Alto">
+  <img src="../../../../assets/img/ref/whistle.webp" alt="" width="360" height="420">
+  <div><p class="fbig">Alto</p><p class="fsub">Manos en las rodillas. Ojos en mí.</p><p class="ftap">Toca la pantalla o pulsa F para seguir</p></div>
+</div>
+<script>window.GAME = {"id":"countdown-circuit","name":"Circuito cuenta atrás","tagline":"Diez estaciones bajan de diez repeticiones a una. Termina el circuito y empieza el verano.","minutes":20,"intensity":2,"players":"Grupos de 2 o 3 en 10 estaciones","grades":"K-2, 3-5, 6-8, 9-12","equipLabels":["Conos","Tarjetas impresas"],"ican":["Puedo hacer cada ejercicio con buena técnica.","Puedo nombrar un ejercicio que podría hacer en casa este verano."],"setup":["Pon 10 estaciones en círculo. La estación 10 pide 10 repeticiones, la 9 pide 9, y así hasta la 1.","Incluye equilibrio, fuerza, resistencia y flexibilidad (saltos de rana, flexiones, saltos de estrella, tocar las puntas, pasos de cangrejo)."],"play":["Cada grupo empieza en una estación distinta.","Hagan las repeticiones de la tarjeta y troten al número siguiente más bajo. Después de la 1 van a la 10.","Cuando un grupo completa las 10 estaciones, elige un movimiento de verano para la lista de la clase.","Terminen con un estiramiento en grupo y compartan ideas de movimiento para el verano."],"cues":["Calidad antes que velocidad.","Cuenta cada repetición en voz alta.","Respira en los difíciles."],"safety":["Trota entre estaciones, sin carreras.","Usa colchonetas para los ejercicios en el suelo."],"variations":{"easier":"La mitad de repeticiones y tarjetas con dibujos para K-2.","harder":"El doble de repeticiones, o 30 segundos de plancha entre estaciones para 9-12.","small":"Aula: 5 estaciones por el salón con ejercicios con silla.","inclusive":"Cada tarjeta muestra una alternativa (sentado, de pie o con ayuda). Los grupos avanzan a su ritmo sin cronómetro."},"question":"¿Cómo puedes mantenerte activo cuando no hay clases?","guide":"ref/one","diagram":{"court":"gym","els":[{"t":"cone","x":500,"y":80},{"t":"cone","x":699.8469857794408,"y":122.01626123751157},{"t":"cone","x":823.3592155403521,"y":232.01626123751157},{"t":"cone","x":823.3592155403521,"y":367.98373876248843},{"t":"cone","x":699.8469857794408,"y":477.98373876248843},{"t":"cone","x":500,"y":520},{"t":"cone","x":300.15301422055916,"y":477.98373876248843},{"t":"cone","x":176.64078445964782,"y":367.98373876248843},{"t":"cone","x":176.64078445964776,"y":232.0162612375116},{"t":"cone","x":300.1530142205591,"y":122.01626123751157},{"t":"text","x":500,"y":45,"s":"10"},{"t":"text","x":729.2362483940645,"y":94.65558146251365,"s":"9"},{"t":"text","x":870.9120413551099,"y":224.65558146251368,"s":"8"},{"t":"text","x":870.9120413551099,"y":385.3444185374863,"s":"7"},{"t":"text","x":729.2362483940645,"y":515.3444185374864,"s":"6"},{"t":"text","x":500,"y":565,"s":"5"},{"t":"text","x":270.7637516059355,"y":515.3444185374864,"s":"4"},{"t":"text","x":129.08795864489014,"y":385.3444185374864,"s":"3"},{"t":"text","x":129.08795864489008,"y":224.6555814625137,"s":"2"},{"t":"text","x":270.76375160593545,"y":94.65558146251368,"s":"1"},{"t":"p","k":"a","x":500,"y":120},{"t":"p","k":"a","x":740,"y":190},{"t":"arrow","d":[[560,90],[720,130]]},{"t":"text","x":500,"y":300,"s":"De 10 repeticiones a 1"}]}};
+window.T = {"title":"Modo proyector","back":"Volver al juego","playCourt":"Animar la cancha","pause":"Pausa","resume":"Seguir","start":"Iniciar","reset":"Reiniciar","speedNormal":"Velocidad: normal","speedSlow":"Velocidad: lenta","resetCourt":"Volver al inicio","sGoal":"Meta","sSetup":"Preparación","sPlay":"Cómo se juega","sCues":"Claves","sSafety":"Seguridad","sFit":"Ajústalo","sWrap":"Cierre","ican":"Yo puedo","equipment":"Material","players":"Jugadores","step":"Paso","thinkAbout":"Piensa","vars":{"easier":"Más fácil","harder":"Más difícil","small":"Espacio reducido","inclusive":"Inclusivo"},"prev":"Atrás","next":"Siguiente","timer":"Cronómetro","teams":"Equipos","score":"Marcador","freeze":"Alto","close":"Cerrar","sec":"s","min":"min","round":"Ronda","rounds":"Rondas","rest":"Tiempo de rotación","rotate":"Rotar","rotateNow":"Pasa a tu siguiente estación","length":"Duración","students":"Número de estudiantes","numTeams":"Número de equipos","makeTeams":"Formar equipos","useNames":"Usar nombres","namesHint":"Un nombre por línea, o separados por comas. Los nombres se quedan solo en esta computadora.","numbersHint":"¿Sin nombres? Los estudiantes se numeran y cada número va al equipo indicado.","team":"Equipo","plusOne":"Sumar un punto a","minusOne":"Quitar un punto a","addTeam":"Añadir equipo","removeTeam":"Quitar equipo","freezeBig":"Alto","freezeSub":"Manos en las rodillas. Ojos en mí.","freezeTap":"Toca la pantalla o pulsa F para seguir","soundOn":"Sonido activado","soundOff":"Sonido apagado","full":"Pantalla completa","exitFull":"Salir de pantalla completa","keysBtn":"Teclas","keys":"Flechas derecha e izquierda: siguiente y atrás. Espacio: animar la cancha. T: iniciar o pausar el cronómetro. F: alto. 1, 2, 3: cronómetro, equipos, marcador. Esc: cerrar un panel."};</script>
+<script src="../../../../js/court.js"></script>
+<script src="../../../../js/teach.js"></script>
+</body>
+</html>
