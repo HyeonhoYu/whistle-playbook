@@ -401,3 +401,4 @@ body.bw .poster .part{filter:grayscale(1) contrast(1.1)}
 @media (max-width:860px){.toolgrid.four,.subcols{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.toolgrid,.toolgrid.four,.subcols{grid-template-columns:1fr}}
 @media print{.letter{border:0;box-shadow:none;margin:0 auto;padding:.3in 0}.fld{background:none}.subgame{border:1px solid #bbb}}
+.top nav .langlink{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink)}

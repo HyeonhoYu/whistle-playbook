@@ -72,7 +72,8 @@ function courtSVG(game, opts = {}){
     ${courtBase(d.court)}${drawEls(opts.mini ? d.els.filter(e => e.t !== "text") : d.els)}</svg>`;
 }
 
-function legendFor(game){
+function legendFor(game, legend){
+  legend = Object.assign({}, LEGEND, legend || {});
   const used = new Set();
   game.diagram.els.forEach(e => {
     if(e.t === "p") used.add(e.k);
@@ -85,5 +86,5 @@ function legendFor(game){
     if(k === "pass") return `<svg viewBox="0 0 24 24"><path d="M2 12H18" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3"/><path d="M16 6L23 12L16 18Z" fill="currentColor"/></svg>`;
     return `<svg viewBox="-30 -30 84 84">${drawEl(m[k])}</svg>`;
   };
-  return `<ul class="legend">${[...used].map(k => `<li>${sw(k)}<span>${LEGEND[k]}</span></li>`).join("")}</ul>`;
+  return `<ul class="legend">${[...used].map(k => `<li>${sw(k)}<span>${legend[k]}</span></li>`).join("")}</ul>`;
 }

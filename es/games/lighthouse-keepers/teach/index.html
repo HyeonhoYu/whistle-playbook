@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Los guardianes del faro: Modo proyector | Whistle Playbook</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../../../assets/img/head.webp">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../css/teach.css">
+</head>
+<body>
+<header class="tbar">
+  <a class="tback" href="../" aria-label="Volver al juego"><img src="../../../../assets/img/head.webp" alt="" width="40" height="40"><span><b>Los guardianes del faro</b><small>Grados K-2, 3-5 &middot; 10 minutos</small></span></a>
+  <button type="button" class="tmini" id="tmini" hidden><span>Cronómetro</span><b>0:00</b></button>
+  <button type="button" class="smini" id="smini" hidden aria-label="Marcador"></button>
+  <nav class="tools">
+    <button type="button" data-open="timer" aria-pressed="false">Cronómetro</button>
+    <button type="button" data-open="teams" aria-pressed="false">Equipos</button>
+    <button type="button" data-open="score" aria-pressed="false">Marcador</button>
+    <button type="button" class="freezebtn" id="freezeBtn">Alto</button>
+  </nav>
+</header>
+<main class="stage">
+  <section class="courtbox">
+    <div id="court"></div>
+    <div class="cctrl"><button type="button" class="tbtn primary" id="anim" aria-pressed="false">Animar la cancha</button><button type="button" class="tbtn" id="resetCourt">Volver al inicio</button><button type="button" class="tbtn" id="speed">Velocidad: normal</button></div>
+  </section>
+  <section class="slides">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="slidebody" id="slidebody" aria-live="polite"></div>
+    <div class="snav"><button type="button" class="tbtn" id="prev">Atrás</button><span id="slidecount"></span><button type="button" class="tbtn primary" id="next">Siguiente</button></div>
+  </section>
+</main>
+<footer class="tfoot">
+  <button type="button" class="tlink" id="sound"></button>
+  <button type="button" class="tlink" id="fs">Pantalla completa</button>
+  <button type="button" class="tlink" id="help">Teclas</button>
+  <p id="keys" hidden>Flechas derecha e izquierda: siguiente y atrás. Espacio: animar la cancha. T: iniciar o pausar el cronómetro. F: alto. 1, 2, 3: cronómetro, equipos, marcador. Esc: cerrar un panel.</p>
+  <a class="tlink" href="../">Volver al juego</a>
+</footer>
+<div class="panels" id="panels" hidden>
+  <section class="panel" id="p-timer" hidden aria-label="Cronómetro">
+    <button type="button" class="pclose" aria-label="Cerrar">Cerrar</button>
+    <p class="tround" id="tround"></p>
+    <div class="tbig" id="tbig">0:00</div>
+    <div class="trow"><button type="button" class="tbtn primary huge" id="tstart">Iniciar</button><button type="button" class="tbtn huge" id="treset">Reiniciar</button></div>
+    <div class="tset">
+      <div><span>Duración</span><button type="button" class="chipbtn" data-adj="-60">-1 min</button><button type="button" class="chipbtn" data-adj="-10">-10</button><b id="tlen"></b><button type="button" class="chipbtn" data-adj="10">+10</button><button type="button" class="chipbtn" data-adj="60">+1 min</button></div>
+      <div class="presets" id="presets"></div>
+      <div><span>Rondas</span><button type="button" class="chipbtn" data-rounds="-1">-</button><b id="trounds"></b><button type="button" class="chipbtn" data-rounds="1">+</button><span>Tiempo de rotación</span><button type="button" class="chipbtn" data-rest="-1">-</button><b id="trest"></b><button type="button" class="chipbtn" data-rest="1">+</button></div>
+    </div>
+  </section>
+  <section class="panel" id="p-teams" hidden aria-label="Equipos">
+    <button type="button" class="pclose" aria-label="Cerrar">Cerrar</button>
+    <h2>Equipos</h2>
+    <div class="tform">
+      <label>Número de estudiantes <input type="number" id="nstudents" min="2" max="60"></label>
+      <label>Número de equipos <input type="number" id="nteams" min="2" max="8"></label>
+      <button type="button" class="tbtn primary" id="maketeams">Formar equipos</button>
+      <button type="button" class="tlink" id="rosterToggle">Usar nombres</button>
+    </div>
+    <div id="rosterwrap" hidden><textarea id="roster" rows="4" placeholder="Ana&#10;Ben&#10;Chloe"></textarea><p class="hint">Un nombre por línea, o separados por comas. Los nombres se quedan solo en esta computadora.</p></div>
+    <p class="hint">¿Sin nombres? Los estudiantes se numeran y cada número va al equipo indicado.</p>
+    <div class="teamsout" id="teamsout"></div>
+  </section>
+  <section class="panel" id="p-score" hidden aria-label="Marcador">
+    <button type="button" class="pclose" aria-label="Cerrar">Cerrar</button>
+    <div class="board" id="board"></div>
+    <div class="trow small"><button type="button" class="tlink" id="sremove">Quitar equipo</button><button type="button" class="tlink" id="sadd">Añadir equipo</button><button type="button" class="tlink" id="sreset">Reiniciar</button></div>
+  </section>
+</div>
+<div class="freeze" id="freeze" hidden tabindex="-1" role="alertdialog" aria-label="Alto">
+  <img src="../../../../assets/img/ref/whistle.webp" alt="" width="360" height="420">
+  <div><p class="fbig">Alto</p><p class="fsub">Manos en las rodillas. Ojos en mí.</p><p class="ftap">Toca la pantalla o pulsa F para seguir</p></div>
+</div>
+<script>window.GAME = {"id":"lighthouse-keepers","name":"Los guardianes del faro","tagline":"Los barcos cruzan la bahía según el clima mientras los guardianes vigilan desde sus faros.","minutes":10,"intensity":3,"players":"Toda la clase, 3 o 4 guardianes","grades":"K-2, 3-5","equipLabels":["Conos","Aros"],"ican":["Puedo cambiar mi forma de desplazarme cuando cambia el aviso del clima.","Puedo esquivar a quien persigue cambiando de dirección."],"setup":["Marca dos puertos con conos en los extremos del gimnasio.","Pon 3 o 4 aros (faros) en línea por el centro, con un guardián dentro de cada uno.","Los demás son barcos y empiezan en un puerto."],"play":["Di una palabra del clima. Mar en calma es caminar, brisa es saltar con skipping, viento es galopar y tormenta es correr.","Los barcos cruzan al otro puerto con ese movimiento.","Los guardianes deben dejar un pie dentro de su faro mientras estiran el brazo para tocar.","Un barco tocado toma un aro libre, lo coloca en cualquier lugar de la bahía y se convierte en guardián.","Jueguen hasta que queden pocos barcos y luego elijan nuevos guardianes."],"cues":["Mirada arriba, busca el agua libre.","Frena, apoya y cambia de dirección lejos del guardián.","Toques suaves con dos dedos."],"safety":["Separa los faros al menos dos pasos gigantes.","Los barcos no pueden empujar ni pasar gateando bajo un guardián."],"variations":{"easier":"Los guardianes dejan los dos pies en el aro y solo se usan los avisos de caminar y skipping.","harder":"Añade el aviso de niebla: los barcos cruzan caminando hacia atrás guiados por un compañero.","small":"Reduce la bahía a un cuadrado de 10 por 10 pasos y usa solo caminar, puntillas y desplazamiento lateral.","inclusive":"Quien usa silla de ruedas o andador puede ser faro con un churro para alcanzar, o barco con un compañero que sigue el mismo camino."},"question":"¿Cómo te ayuda cambiar de velocidad y dirección a estar seguro en un espacio lleno?","guide":"ref/whistle","diagram":{"court":"gym","els":[{"t":"zone","x":20,"y":20,"w":140,"h":560,"c":"blue","label":"Puerto"},{"t":"zone","x":840,"y":20,"w":140,"h":560,"c":"blue","label":"Puerto"},{"t":"hoop","x":500,"y":140,"c":"yellow"},{"t":"hoop","x":500,"y":300,"c":"yellow"},{"t":"hoop","x":500,"y":460,"c":"yellow"},{"t":"p","k":"tag","x":500,"y":140},{"t":"p","k":"tag","x":500,"y":300},{"t":"p","k":"tag","x":500,"y":460},{"t":"p","k":"a","x":90,"y":100},{"t":"p","k":"a","x":90,"y":200},{"t":"p","k":"a","x":90,"y":300},{"t":"p","k":"a","x":90,"y":400},{"t":"p","k":"a","x":90,"y":500},{"t":"p","k":"a","x":130,"y":150},{"t":"p","k":"a","x":130,"y":350},{"t":"p","k":"a","x":130,"y":450},{"t":"arrow","d":[[160,200],[420,230],[820,200]]},{"t":"arrow","d":[[160,420],[600,390],[820,430]]},{"t":"hoop","x":660,"y":230,"c":"white"},{"t":"text","x":660,"y":275,"s":"Nuevo faro"}]}};
+window.T = {"title":"Modo proyector","back":"Volver al juego","playCourt":"Animar la cancha","pause":"Pausa","resume":"Seguir","start":"Iniciar","reset":"Reiniciar","speedNormal":"Velocidad: normal","speedSlow":"Velocidad: lenta","resetCourt":"Volver al inicio","sGoal":"Meta","sSetup":"Preparación","sPlay":"Cómo se juega","sCues":"Claves","sSafety":"Seguridad","sFit":"Ajústalo","sWrap":"Cierre","ican":"Yo puedo","equipment":"Material","players":"Jugadores","step":"Paso","thinkAbout":"Piensa","vars":{"easier":"Más fácil","harder":"Más difícil","small":"Espacio reducido","inclusive":"Inclusivo"},"prev":"Atrás","next":"Siguiente","timer":"Cronómetro","teams":"Equipos","score":"Marcador","freeze":"Alto","close":"Cerrar","sec":"s","min":"min","round":"Ronda","rounds":"Rondas","rest":"Tiempo de rotación","rotate":"Rotar","rotateNow":"Pasa a tu siguiente estación","length":"Duración","students":"Número de estudiantes","numTeams":"Número de equipos","makeTeams":"Formar equipos","useNames":"Usar nombres","namesHint":"Un nombre por línea, o separados por comas. Los nombres se quedan solo en esta computadora.","numbersHint":"¿Sin nombres? Los estudiantes se numeran y cada número va al equipo indicado.","team":"Equipo","plusOne":"Sumar un punto a","minusOne":"Quitar un punto a","addTeam":"Añadir equipo","removeTeam":"Quitar equipo","freezeBig":"Alto","freezeSub":"Manos en las rodillas. Ojos en mí.","freezeTap":"Toca la pantalla o pulsa F para seguir","soundOn":"Sonido activado","soundOff":"Sonido apagado","full":"Pantalla completa","exitFull":"Salir de pantalla completa","keysBtn":"Teclas","keys":"Flechas derecha e izquierda: siguiente y atrás. Espacio: animar la cancha. T: iniciar o pausar el cronómetro. F: alto. 1, 2, 3: cronómetro, equipos, marcador. Esc: cerrar un panel."};</script>
+<script src="../../../../js/court.js"></script>
+<script src="../../../../js/teach.js"></script>
+</body>
+</html>

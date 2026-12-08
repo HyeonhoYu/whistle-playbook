@@ -49,7 +49,7 @@
       moreBtn.hidden = n <= shown;
       const active = state.q || state.savedOnly || FILTERS.some(f => state[f.key].size);
       document.getElementById("clear").hidden = !active;
-      document.getElementById("count").textContent = active ? `Showing ${n} of ${cards.length} games` : `All ${cards.length} games`;
+      const cEl = document.getElementById("count"); cEl.textContent = (active ? cEl.dataset.some : cEl.dataset.all).replace("{n}", active ? n : cards.length).replace("{t}", cards.length);
       document.getElementById("empty").hidden = n > 0;
       const qs = new URLSearchParams();
       FILTERS.forEach(f => { if(state[f.key].size) qs.set(f.key, [...state[f.key]].join(",")); });

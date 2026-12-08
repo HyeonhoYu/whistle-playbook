@@ -8,6 +8,9 @@ const UI = {
   en: {
     siteName: "Whistle Playbook",
     siteTag: "Physical Education games for K-12",
+    homeTitle: n => `Whistle Playbook: ${n} Free PE Games for K-12 Teachers`, refAlt: "An orange tabby cat in a striped referee shirt, waving and holding a whistle",
+    kw: ["physical education", "PE game"], browseTitleLong: "Browse PE games by Grade, Skill, and Holiday",
+    collTitle: (title, n) => `${title}: ${n} Free Games | Whistle Playbook`, collDesc: (lede, n) => `${lede} ${n} free games with court diagrams, standards, and adaptations.`,
     siteDesc: "Free PE games for K-12 teachers with court diagrams, SHAPE America standards, I can statements, and ready-made adaptations for every class.",
     navGames: "Games", navUnits: "Units", navAssess: "Assessment", navPosters: "Posters", navTeachers: "For teachers", navBrowse: "Browse", navCards: "Print cards", navAbout: "About", navRules: "Rules",
     heroKicker: "A sister site to", heroTitle: "Games ready for Monday.",

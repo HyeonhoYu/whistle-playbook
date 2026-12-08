@@ -17,8 +17,8 @@ const load = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), c
 const DATA = ["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/games-classic-2.js", "js/games-3.js"];
 [...DATA, "js/court.js", "js/adapt.js", "js/units.js", "js/skills.js", "js/resources.js"].forEach(load);
 for (const f of fs.existsSync(path.join(ROOT, "js/i18n")) ? fs.readdirSync(path.join(ROOT, "js/i18n")) : []) load("js/i18n/" + f);
-vm.runInContext("this.X = {SUB_PLANS, SUB_RULES, RAINY_DAY, LETTERS, POSTER_EXTRAS, SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
-const {SUB_PLANS, SUB_RULES, RAINY_DAY, LETTERS, POSTER_EXTRAS, SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT} = ctx.X;
+vm.runInContext("this.X = {SUB_PLANS, SUB_RULES, RAINY_DAY, LETTERS, POSTER_EXTRAS, SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT, I18N: typeof I18N === 'undefined' ? {} : I18N};", ctx);
+const {SUB_PLANS, SUB_RULES, RAINY_DAY, LETTERS, POSTER_EXTRAS, SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT, I18N} = ctx.X;
 GAMES.forEach(g => { g.access = accessTags(g); });
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -50,15 +50,40 @@ for (const k of SKILLS) {
 for (const pl of [...SUB_PLANS, ...RAINY_DAY]) for (const id of [pl.warm, ...pl.games, pl.cool]) if (!ids.has(id)) throw new Error(`resource plan ${pl.band}: unknown game ${id}`);
 if (/[\u2013\u2014]/.test(JSON.stringify([SUB_PLANS, SUB_RULES, RAINY_DAY, LETTERS]))) throw new Error("teacher resources contain a dash character the style guide avoids");
 
+for (const [lang, set] of Object.entries(GAME_TEXT)) for (const [id, tx] of Object.entries(set)) {
+  if (!ids.has(id)) throw new Error(`${lang} translation for unknown game ${id}`);
+  if (/[\u2013\u2014]/.test(JSON.stringify(tx))) throw new Error(`${lang} ${id}: contains a dash character the style guide avoids`);
+}
+
+/* ---------- language state ---------- */
+/* PFX is the language folder ("" for English, "es/" for Spanish). Links to pages that exist in
+   every language use ${rel}${PFX}...; assets and English-only sections use ${rel} alone. */
+let PFX = "", CUR = "en";
+const I = () => I18N[CUR] || {};
+const lab = (k, v) => ((I().tax || {})[k] || {})[v] || labelOf(k, v);
+const flab = f => ((I().filterLabels || {})[f.key]) || f.label;
+const fhint = f => ((I().filterHints || {})[f.key]) || f.hint;
+const std = n => (I().standards || {})[n] || STANDARDS[n].text;
+const coll = c => Object.assign({}, c, (I().collections || {})[c.slug] || {});
+const hasLang = (lang, alt) => lang === "en" || (alt !== undefined && (!alt.startsWith("games/") || !!(GAME_TEXT[lang] || {})[alt.split("/")[1]]));
+
 /* ---------- helpers ---------- */
 function localize(g, lang) {
   const t = (GAME_TEXT[lang] || {})[g.id];
-  return Object.assign({}, g, t || {}, {kind: g.kind || "original"});
+  const out = Object.assign({}, g, t || {}, {kind: g.kind || "original"});
+  if (t && t.wnote && g.whistle) out.whistle = Object.assign({}, g.whistle, {note: t.wnote});
+  if (t && t.labels) out.diagram = Object.assign({}, g.diagram, {els: g.diagram.els.map(e => e.t === "text" && t.labels[e.s] ? Object.assign({}, e, {s: t.labels[e.s]}) : e.label && t.labels[e.label] ? Object.assign({}, e, {label: t.labels[e.label]}) : e)});
+  return out;
 }
-const gradeText = g => g.grades.map(x => labelOf("grades", x)).join(", ");
+
+const gradeText = g => g.grades.map(x => lab("grades", x)).join(", ");
 const filterAttr = g => FILTERS.map(f => `data-${f.key}="${g[f.key].join(" ")}"`).join(" ");
 
-function head({t, lang, title, desc, url, image, rel, jsonld, noindex}) {
+function head({t, lang, title, desc, url, image, rel, jsonld, noindex, alt}) {
+  const langs = Object.keys(LANGS).filter(l => hasLang(l, alt));
+  const hl = !noindex && alt !== undefined && langs.length > 1 ? langs.map(l => `<link rel="alternate" hreflang="${LANGS[l].htmlLang}" href="${SITE}${LANGS[l].path}${alt}">`).join("\n") + `\n<link rel="alternate" hreflang="x-default" href="${SITE}${alt}">` : "";
+  const other = Object.keys(LANGS).filter(l => l !== lang);
+  const switcher = other.map(l => `<a class="langlink" lang="${LANGS[l].htmlLang}" hreflang="${LANGS[l].htmlLang}" href="${rel}${LANGS[l].path}${hasLang(l, alt) ? alt : ""}">${LANGS[l].name}</a>`).join("");
   return `<!DOCTYPE html>
 <html lang="${LANGS[lang].htmlLang}">
 <head>
@@ -67,6 +92,7 @@ function head({t, lang, title, desc, url, image, rel, jsonld, noindex}) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
+${hl}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(t.siteName)}">
 <meta property="og:title" content="${esc(title)}">
@@ -85,8 +111,8 @@ ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="${rel}" aria-label="${t.siteName} home"><img class="avatar" src="${rel}assets/img/head.webp" alt="" width="36" height="36"><span class="brandtext">${t.siteName}<small>${t.siteTag}</small></span></a>
-  <nav><a href="${rel}">${t.navGames}</a><a href="${rel}browse/">${t.navBrowse}</a><a href="${rel}units/">${t.navUnits}</a><a href="${rel}assessment/">${t.navAssess}</a><a href="${rel}posters/">${t.navPosters}</a><a href="${rel}adaptive-pe/">${t.navAdaptive}</a><a href="${rel}teacher-resources/">${t.navTeachers}</a><a href="${rel}about/">${t.navAbout}</a></nav>
+  <a class="brand" href="${rel}${PFX}" aria-label="${t.siteName} home"><img class="avatar" src="${rel}assets/img/head.webp" alt="" width="36" height="36"><span class="brandtext">${t.siteName}<small>${t.siteTag}</small></span></a>
+  <nav><a href="${rel}${PFX}">${t.navGames}</a><a href="${rel}${PFX}browse/">${t.navBrowse}</a>${CUR === "en" ? `<a href="${rel}units/">${t.navUnits}</a><a href="${rel}assessment/">${t.navAssess}</a><a href="${rel}posters/">${t.navPosters}</a><a href="${rel}adaptive-pe/">${t.navAdaptive}</a><a href="${rel}teacher-resources/">${t.navTeachers}</a><a href="${rel}about/">${t.navAbout}</a>` : ""}${switcher}</nav>
 </div></header>
 <main>`;
 }
@@ -110,14 +136,14 @@ ${scripts.map(s => `<script src="${rel}${s}"></script>`).join("\n")}
 
 const PROJ_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 17v4M10 8.5v5l4.5-2.5z" stroke="currentColor" stroke-width="2" fill="currentColor" stroke-linejoin="round"/></svg>`;
 function card(g, t, rel) {
-  return `<a class="card" href="${rel}games/${g.id}/" data-id="${g.id}" ${filterAttr(g)} data-text="${esc([g.name, g.tagline, ...(g.also || []), ...g.skills.map(s => labelOf("skills", s)), ...g.seasons.map(s => labelOf("seasons", s))].join(" ").toLowerCase())}">
+  return `<a class="card" href="${rel}${PFX}games/${g.id}/" data-id="${g.id}" ${filterAttr(g)} data-text="${esc([g.name, g.tagline, ...(g.also || []), ...g.skills.map(s => lab("skills", s)), ...g.seasons.map(s => lab("seasons", s))].join(" ").toLowerCase())}">
     <div class="thumb"><img src="${rel}games/${g.id}/court.svg" alt="" loading="lazy" width="1000" height="600"></div>
     <div class="cardbody">
-      <div class="badges">${g.grades.map(x => `<span class="badge g${x}">${labelOf("grades", x)}</span>`).join("")}<span class="badge saved" hidden>${t.saved}</span></div>
+      <div class="badges">${g.grades.map(x => `<span class="badge g${x}">${lab("grades", x)}</span>`).join("")}<span class="badge saved" hidden>${t.saved}</span></div>
       <h3>${esc(g.name)}</h3>
       <p class="blurb">${esc(g.tagline)}</p>
-      <div class="meta"><span>${g.minutes} ${t.min}</span><span>${t.intensityLabels[g.intensity]} ${t.intensity}</span><span>${labelOf("skills", g.skills[0])}</span></div>
-      <span class="projbtn" role="link" tabindex="0" data-href="${rel}games/${g.id}/teach/">${PROJ_ICON}${t.teachBtn}</span>
+      <div class="meta"><span>${g.minutes} ${t.min}</span><span>${t.intensityLabels[g.intensity]} ${t.intensity}</span><span>${lab("skills", g.skills[0])}</span></div>
+      <span class="projbtn" role="link" tabindex="0" data-href="${rel}${PFX}games/${g.id}/teach/">${PROJ_ICON}${t.teachBtn}</span>
     </div></a>`;
 }
 
@@ -131,8 +157,11 @@ function inCollection(g, c) {
 
 /* ---------- pages ---------- */
 function buildLang(lang) {
-  const t = UI[lang], P = LANGS[lang].path;
-  const games = GAMES.map(g => localize(g, lang));
+  const P = LANGS[lang].path;
+  const t = Object.assign({}, UI.en, UI[lang], {teach: Object.assign({}, UI.en.teach, (UI[lang] || {}).teach)});
+  PFX = P; CUR = lang;
+  /* A language lists only the games it has translated, so no page is half English. */
+  const games = GAMES.filter(g => lang === "en" || (GAME_TEXT[lang] || {})[g.id]).map(g => localize(g, lang));
   const base = SITE + P;
   const urls = [];
 
@@ -146,7 +175,7 @@ function buildLang(lang) {
       {"@context": "https://schema.org", "@type": "CollectionPage", name: `${t.siteName}: ${t.siteTag}`, url,
         mainEntity: {"@type": "ItemList", numberOfItems: games.length, itemListElement: games.map((g, i) => ({"@type": "ListItem", position: i + 1, url: `${base}games/${g.id}/`, name: g.name}))}}
     ];
-    const html = head({t, lang, title: `${t.siteName}: ${games.length} Free PE Games for K-12 Teachers`, desc: t.siteDesc, url, image: SITE + "assets/og.png", rel, jsonld}) + `
+    const html = head({t, lang, title: t.homeTitle(games.length), desc: t.siteDesc, url, image: SITE + "assets/og.png", rel, jsonld, alt: ""}) + `
 <div class="wrap">
   <div class="home-hero">
     <div>
@@ -155,7 +184,7 @@ function buildLang(lang) {
       <p class="lede">${t.heroLede(games.length)}</p>
       <p class="newnote"><b>${t.teachNewLabel}</b> ${t.teachNew}</p>
     </div>
-    <figure class="ref"><img src="${rel}assets/img/referee.webp" alt="An orange tabby cat in a striped referee shirt, waving and holding a whistle" width="433" height="640">
+    <figure class="ref"><img src="${rel}assets/img/referee.webp" alt="${t.refAlt}" width="433" height="640">
       <figcaption class="bubble">${t.heroBubble}</figcaption></figure>
   </div>
   <div class="searchrow">
@@ -165,11 +194,11 @@ function buildLang(lang) {
   <details class="filters" id="filtersBox" open>
     <summary>${t.filters}</summary>
     <div id="filters">${FILTERS.map(f => `
-      <div class="fgroup"><h3>${f.label}${f.mode === "subset" ? `<small>${t.subsetHint}</small>` : f.hint ? `<small>${f.hint}</small>` : ""}</h3><div class="chips">
-        ${f.options.map(([v, l]) => `<button type="button" class="chip" aria-pressed="false" data-k="${f.key}" data-v="${v}">${l}</button>`).join("")}
+      <div class="fgroup"><h3>${flab(f)}${f.mode === "subset" ? `<small>${t.subsetHint}</small>` : f.hint ? `<small>${fhint(f)}</small>` : ""}</h3><div class="chips">
+        ${f.options.map(([v, l]) => `<button type="button" class="chip" aria-pressed="false" data-k="${f.key}" data-v="${v}">${lab(f.key, v)}</button>`).join("")}
       </div></div>`).join("")}</div>
   </details>
-  <div class="resultbar"><span id="count" aria-live="polite">${t.all(games.length)}</span><span class="rbtns"><button class="linkbtn" id="printThese" type="button">${t.printThese}</button><button class="linkbtn" id="clear" type="button" hidden>${t.clearAll}</button></span></div>
+  <div class="resultbar"><span id="count" aria-live="polite" data-all="${t.all("{n}")}" data-some="${t.showing("{n}", "{t}")}">${t.all(games.length)}</span><span class="rbtns"><button class="linkbtn" id="printThese" type="button">${t.printThese}</button><button class="linkbtn" id="clear" type="button" hidden>${t.clearAll}</button></span></div>
   <div class="grid" id="grid">${games.map(g => card(g, t, rel)).join("")}</div>
   <p class="empty" id="empty" hidden>${t.empty}</p>
   <div class="morebar"><button type="button" class="btn primary" id="more" hidden>${t.showMore}</button></div>
@@ -192,20 +221,20 @@ function buildLang(lang) {
     const jsonld = [
       {"@context": "https://schema.org", "@type": "LearningResource", name: g.name, alternateName: g.also || undefined, description: g.tagline, url, image,
         inLanguage: lang, learningResourceType: "Game", isAccessibleForFree: true, timeRequired: `PT${g.minutes}M`,
-        educationalLevel: g.grades.map(x => `Grades ${labelOf("grades", x)}`), teaches: g.ican, keywords: [...g.skills.map(s => labelOf("skills", s)), "physical education", "PE game"].join(", "),
+        educationalLevel: g.grades.map(x => `Grades ${lab("grades", x)}`), teaches: g.ican, keywords: [...g.skills.map(s => lab("skills", s)), ...t.kw].join(", "),
         audience: {"@type": "EducationalAudience", educationalRole: "teacher"},
-        educationalAlignment: g.standards.map(n => ({"@type": "AlignmentObject", alignmentType: "teaches", educationalFramework: "SHAPE America National Physical Education Standards (2024)", targetName: `Standard ${n}`, targetDescription: STANDARDS[n].text})),
+        educationalAlignment: g.standards.map(n => ({"@type": "AlignmentObject", alignmentType: "teaches", educationalFramework: "SHAPE America National Physical Education Standards (2024)", targetName: `Standard ${n}`, targetDescription: std(n)})),
         publisher: {"@type": "Organization", name: t.siteName, url: base}},
       {"@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
         {"@type": "ListItem", position: 1, name: t.siteName, item: base},
         {"@type": "ListItem", position: 2, name: g.name, item: url}]}
     ];
-    const html = head({t, lang, title: t.pageGameTitle(g), desc: t.pageGameDesc(g), url, image, rel, jsonld}) + `
+    const html = head({t, lang, title: t.pageGameTitle(g), desc: t.pageGameDesc(g), url, image, rel, jsonld, alt: `games/${g.id}/`}) + `
 <div class="wrap game" data-id="${g.id}">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${rel}">${t.allGames}</a> / <span>${esc(g.name)}</span></nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${rel}${PFX}">${t.allGames}</a> / <span>${esc(g.name)}</span></nav>
   <header class="game-hero">
     <div>
-      <div class="badges">${g.grades.map(x => `<a class="badge g${x}" href="${rel}browse/${COLLECTIONS.find(c => c.key === "grades" && c.value === x).slug}/">${t.grades} ${labelOf("grades", x)}</a>`).join("")}${g.seasons.filter(s => s !== "any").map(s => { const c = COLLECTIONS.find(c => c.key === "seasons" && c.value === s); return `<a class="badge season" href="${rel}browse/${c.slug}/">${labelOf("seasons", s)}</a>`; }).join("")}<span class="badge kind">${g.kind === "classic" ? t.kindClassic : t.kindOriginal}</span></div>
+      <div class="badges">${g.grades.map(x => `<a class="badge g${x}" href="${rel}${PFX}browse/${COLLECTIONS.find(c => c.key === "grades" && c.value === x).slug}/">${t.grades} ${lab("grades", x)}</a>`).join("")}${g.seasons.filter(s => s !== "any").map(s => { const c = COLLECTIONS.find(c => c.key === "seasons" && c.value === s); return `<a class="badge season" href="${rel}${PFX}browse/${c.slug}/">${lab("seasons", s)}</a>`; }).join("")}<span class="badge kind">${g.kind === "classic" ? t.kindClassic : t.kindOriginal}</span></div>
       <h1>${esc(g.name)}</h1>
       <p class="lede">${esc(g.tagline)}</p>
       ${g.also && g.also.length ? `<p class="also"><b>${t.alsoCalled}:</b> ${g.also.map(esc).join(", ")}</p>` : ""}
@@ -222,14 +251,14 @@ function buildLang(lang) {
   <div class="facts">
     <div><b>${g.minutes}</b><span>${t.minutes}</span></div>
     <div><b>${t.intensityLabels[g.intensity]}</b><span>${t.intensity}</span></div>
-    <div><b>${g.group.map(x => labelOf("group", x)).join(", ")}</b><span>${esc(g.players)}</span></div>
-    <div><b>${g.space.map(x => labelOf("space", x).replace("Classroom or small space", "Small space")).join(", ")}</b><span>${t.space}</span></div>
+    <div><b>${g.group.map(x => lab("group", x)).join(", ")}</b><span>${esc(g.players)}</span></div>
+    <div><b>${g.space.map(x => (x === "small" ? t.vSmall : lab("space", x))).join(", ")}</b><span>${t.space}</span></div>
   </div>
   <section class="block twocol">
-    <div><h2>${t.theCourt}</h2><div class="fieldbox">${courtSVG(g)}</div>${legendFor(g)}</div>
+    <div><h2>${t.theCourt}</h2><div class="fieldbox">${courtSVG(g)}</div>${legendFor(g, I().legend)}</div>
     <aside class="panel">
-      <h3>${t.equipment}</h3><p>${g.equipment.map(e => labelOf("equipment", e)).join(", ")}</p>
-      <h3>${t.skills}</h3><p>${g.skills.map(s => { const c = COLLECTIONS.find(c => c.key === "skills" && c.value === s); return c ? `<a href="${rel}browse/${c.slug}/">${labelOf("skills", s)}</a>` : labelOf("skills", s); }).join(", ")}</p>
+      <h3>${t.equipment}</h3><p>${g.equipment.map(e => lab("equipment", e)).join(", ")}</p>
+      <h3>${t.skills}</h3><p>${g.skills.map(s => { const c = COLLECTIONS.find(c => c.key === "skills" && c.value === s); return c ? `<a href="${rel}${PFX}browse/${c.slug}/">${lab("skills", s)}</a>` : lab("skills", s); }).join(", ")}</p>
       ${g.whistle ? `<div class="whistlelink"><img src="${rel}assets/img/head.webp" alt="" width="48" height="48"><div><b>${t.seeReal}</b><p>${esc(g.whistle.note)}</p><a href="${WHISTLE_URL}#/${g.whistle.sport}" target="_blank" rel="noopener">${t.openWhistle}</a></div></div>` : ""}
     </aside>
   </section>
@@ -238,7 +267,7 @@ function buildLang(lang) {
     <div class="goalgrid">
       <div class="goal eq"><h3>${t.eq}</h3><p>${esc(g.question)}</p></div>
       <div class="goal"><h3>${t.ican}</h3>${list(g.ican)}</div>
-      <div class="goal"><h3>${t.standards}</h3><ul class="stds">${g.standards.map(n => `<li><b>${t.standard} ${n}</b> ${STANDARDS[n].text}</li>`).join("")}</ul></div>
+      <div class="goal"><h3>${t.standards}</h3><ul class="stds">${g.standards.map(n => `<li><b>${t.standard} ${n}</b> ${std(n)}</li>`).join("")}</ul></div>
     </div>
   </section>
   <section class="block steps">
@@ -257,13 +286,13 @@ function buildLang(lang) {
   <section class="block include" id="include">
     <h2>${t.includeTitle}</h2>
     <p class="lede">${t.includeLede} <a href="${rel}adaptive-pe/">${t.includeGuide}</a></p>
-    <div class="inclgrid">${(() => { const n = adaptNotes(g); return ADAPT_AREAS.map(([k, label, who]) => `<div class="incl"><h3>${label}</h3><p class="who">${who}</p><ul>${n[k].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join(""); })()}</div>
+    <div class="inclgrid">${(() => { const n = adaptNotes(g); const tr = x => (I().adaptText || {})[x] || x; return (I().adaptAreas || ADAPT_AREAS).map(([k, label, who]) => `<div class="incl"><h3>${label}</h3><p class="who">${who}</p><ul>${n[k].map(x => `<li>${esc(tr(x))}</li>`).join("")}</ul></div>`).join(""); })()}</div>
     <p class="inclown"><b>${t.includeGame}:</b> ${esc(g.variations.inclusive)}</p>
   </section>
-  ${(() => { const us = UNITS.filter(u => u.weeks.some(w => w.lessons.some(l => l.games.includes(g.id) || l.warm === g.id))); return us.length ? `<section class="block usedin noprint"><h2>${t.usedInUnits}</h2><ul class="unitlinks">${us.map(u => `<li><a href="${rel}units/${u.id}/"><span class="badge g${u.band}">${labelOf("grades", u.band)}</span> ${esc(u.title)}</a></li>`).join("")}</ul></section>` : ""; })()}
+  ${(() => { const us = CUR !== "en" ? [] : UNITS.filter(u => u.weeks.some(w => w.lessons.some(l => l.games.includes(g.id) || l.warm === g.id))); return us.length ? `<section class="block usedin noprint"><h2>${t.usedInUnits}</h2><ul class="unitlinks">${us.map(u => `<li><a href="${rel}units/${u.id}/"><span class="badge g${u.band}">${lab("grades", u.band)}</span> ${esc(u.title)}</a></li>`).join("")}</ul></section>` : ""; })()}
   <section class="block"><h2>${t.lookFor}</h2><ul class="looks">${g.lookfors.map(l => `<li>${esc(l)}</li>`).join("")}</ul></section>
   <section class="block noprint"><h2>${t.tryNext}</h2><div class="grid">${[...related, ...more].map(x => card(x, t, rel)).join("")}</div></section>
-  <nav class="pager noprint"><a href="${rel}games/${prev.id}/">${t.prev}: ${esc(prev.name)}</a><a href="${rel}games/${next.id}/">${t.next}: ${esc(next.name)}</a></nav>
+  <nav class="pager noprint"><a href="${rel}${PFX}games/${prev.id}/">${t.prev}: ${esc(prev.name)}</a><a href="${rel}${PFX}games/${next.id}/">${t.next}: ${esc(next.name)}</a></nav>
 </div>` + foot({t, rel, scripts: ["js/site.js"]});
     write(`${P}games/${g.id}/index.html`, html);
   });
@@ -273,17 +302,18 @@ function buildLang(lang) {
     const rel = P ? "../../" : "../";
     const url = `${base}browse/`;
     urls.push(url);
-    write(`${P}browse/index.html`, head({t, lang, title: `${t.browseTitle} by Grade, Skill, and Holiday | ${t.siteName}`, desc: t.siteDesc, url, image: SITE + "assets/og.png", rel}) +
-      `<div class="wrap browse"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navBrowse}</span></nav><h1>${t.browseTitle}</h1>${browseBlock(t, rel, games)}</div>` + foot({t, rel}));
-    for (const c of COLLECTIONS) {
+    write(`${P}browse/index.html`, head({t, lang, title: `${t.browseTitleLong} | ${t.siteName}`, desc: t.siteDesc, url, image: SITE + "assets/og.png", rel, alt: "browse/"}) +
+      `<div class="wrap browse"><nav class="crumbs"><a href="${rel}${PFX}">${t.allGames}</a> / <span>${t.navBrowse}</span></nav><h1>${t.browseTitle}</h1>${browseBlock(t, rel, games)}</div>` + foot({t, rel}));
+    for (const c0 of COLLECTIONS) {
+      const c = coll(c0);
       const rel2 = P ? "../../../" : "../../";
       const list = games.filter(g => inCollection(g, c));
       const curl = `${base}browse/${c.slug}/`;
       urls.push(curl);
       const jsonld = [{"@context": "https://schema.org", "@type": "CollectionPage", name: c.title, url: curl, description: c.lede,
         mainEntity: {"@type": "ItemList", numberOfItems: list.length, itemListElement: list.map((g, i) => ({"@type": "ListItem", position: i + 1, url: `${base}games/${g.id}/`, name: g.name}))}}];
-      write(`${P}browse/${c.slug}/index.html`, head({t, lang, title: `${c.title}: ${list.length} Free Games | ${t.siteName}`, desc: `${c.lede} ${list.length} free games with court diagrams, standards, and adaptations.`, url: curl, image: SITE + "assets/og.png", rel: rel2, jsonld}) +
-        `<div class="wrap browse"><nav class="crumbs"><a href="${rel2}">${t.allGames}</a> / <a href="${rel2}browse/">${t.navBrowse}</a> / <span>${c.h1}</span></nav>
+      write(`${P}browse/${c.slug}/index.html`, head({t, lang, title: t.collTitle(c.title, list.length), desc: t.collDesc(c.lede, list.length), url: curl, image: SITE + "assets/og.png", rel: rel2, jsonld, alt: `browse/${c.slug}/`}) +
+        `<div class="wrap browse"><nav class="crumbs"><a href="${rel2}${PFX}">${t.allGames}</a> / <a href="${rel2}${PFX}browse/">${t.navBrowse}</a> / <span>${c.h1}</span></nav>
         <h1>${c.h1}</h1><p class="lede">${c.lede}</p>
         <p class="resultbar"><span>${t.all(list.length)}</span><a class="linkbtn" href="${rel2}cards/?ids=${list.map(g => g.id).join(",")}">${t.printThese}</a></p>
         <div class="grid">${list.map(g => card(g, t, rel2)).join("")}</div></div>` + foot({t, rel: rel2, scripts: ["js/site.js"]}));
@@ -291,18 +321,18 @@ function buildLang(lang) {
   }
 
   /* unit plans */
-  {
+  if (lang === "en") {
     const rel = P ? "../../" : "../";
     const url = `${base}units/`;
     urls.push(url);
     const byId = Object.fromEntries(games.map(g => [g.id, g]));
-    const gradeName = b => `${t.grades} ${labelOf("grades", b)}`;
+    const gradeName = b => `${t.grades} ${lab("grades", b)}`;
     const nLessons = u => u.weeks.reduce((n, w) => n + w.lessons.length, 0);
     const unitCard = (u, r) => `<a class="unitcard" href="${r}units/${u.id}/"><span class="badge g${u.band}">${gradeName(u.band)}</span><h3>${esc(u.title)}</h3><p>${esc(u.bigIdea)}</p><span class="meta"><span>${u.weeks.length} ${t.weeks}</span><span>${nLessons(u)} ${t.lessons}</span></span></a>`;
     const jsonld = [{"@context": "https://schema.org", "@type": "CollectionPage", name: t.unitsTitle, url, description: t.unitsLede,
       mainEntity: {"@type": "ItemList", numberOfItems: UNITS.length, itemListElement: UNITS.map((u, i) => ({"@type": "ListItem", position: i + 1, url: `${base}units/${u.id}/`, name: u.title}))}}];
     write(`${P}units/index.html`, head({t, lang, title: `${t.unitsTitle}: Free K-12 PE Unit Plans | ${t.siteName}`, desc: t.unitsLede, url, image: SITE + "assets/og.png", rel, jsonld}) +
-      `<div class="wrap units"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navUnits}</span></nav>
+      `<div class="wrap units"><nav class="crumbs"><a href="${rel}${PFX}">${t.allGames}</a> / <span>${t.navUnits}</span></nav>
       <h1>${t.unitsTitle}</h1><p class="lede">${t.unitsLede}</p>
       ${["k2", "35", "68", "912"].map(b => `<section class="block"><h2>${gradeName(b)}</h2><div class="unitgrid">${UNITS.filter(u => u.band === b).map(u => unitCard(u, rel)).join("")}</div></section>`).join("")}
       </div>` + foot({t, rel, scripts: ["js/site.js"]}));
@@ -312,13 +342,13 @@ function buildLang(lang) {
       const uurl = `${base}units/${u.id}/`;
       urls.push(uurl);
       const used = [...new Set(u.weeks.flatMap(w => w.lessons.flatMap(l => [l.warm, ...l.games])))];
-      const equip = [...new Set(used.flatMap(id => byId[id].equipment))].filter(e => e !== "none").map(e => labelOf("equipment", e));
+      const equip = [...new Set(used.flatMap(id => byId[id].equipment))].filter(e => e !== "none").map(e => lab("equipment", e));
       const title = `${gradeName(u.band)} PE Unit: ${u.title}`;
-      const gl = (id, cls = "") => { const g = byId[id]; return `<a class="ugame ${cls}" href="${r}games/${id}/"><img src="${r}games/${id}/court.svg" alt="" width="1000" height="600" loading="lazy"><span><b>${esc(g.name)}</b><small>${g.minutes} ${t.min} &middot; ${t.intensityLabels[g.intensity]} ${t.intensity}</small></span></a>`; };
+      const gl = (id, cls = "") => { const g = byId[id]; return `<a class="ugame ${cls}" href="${r}${PFX}games/${id}/"><img src="${r}games/${id}/court.svg" alt="" width="1000" height="600" loading="lazy"><span><b>${esc(g.name)}</b><small>${g.minutes} ${t.min} &middot; ${t.intensityLabels[g.intensity]} ${t.intensity}</small></span></a>`; };
       const ujson = [
-        {"@context": "https://schema.org", "@type": "LearningResource", name: title, description: u.desc, url: uurl, learningResourceType: "Unit plan", educationalLevel: `Grades ${labelOf("grades", u.band)}`, inLanguage: lang, isAccessibleForFree: true,
+        {"@context": "https://schema.org", "@type": "LearningResource", name: title, description: u.desc, url: uurl, learningResourceType: "Unit plan", educationalLevel: `Grades ${lab("grades", u.band)}`, inLanguage: lang, isAccessibleForFree: true,
           teaches: u.ican, timeRequired: `P${u.weeks.length}W`,
-          educationalAlignment: u.standards.map(n => ({"@type": "AlignmentObject", alignmentType: "teaches", educationalFramework: "SHAPE America National Physical Education Standards (2024)", targetName: `Standard ${n}`, targetDescription: STANDARDS[n].text})),
+          educationalAlignment: u.standards.map(n => ({"@type": "AlignmentObject", alignmentType: "teaches", educationalFramework: "SHAPE America National Physical Education Standards (2024)", targetName: `Standard ${n}`, targetDescription: std(n)})),
           hasPart: used.map(id => ({"@type": "LearningResource", name: byId[id].name, url: `${base}games/${id}/`}))},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
           {"@type": "ListItem", position: 1, name: t.navUnits, item: url}, {"@type": "ListItem", position: 2, name: u.title, item: uurl}]}
@@ -326,7 +356,7 @@ function buildLang(lang) {
       let n = 0;
       write(`${P}units/${u.id}/index.html`, head({t, lang, title: `${title} | ${t.siteName}`, desc: u.desc, url: uurl, image: SITE + "assets/og.png", rel: r, jsonld: ujson}) + `
 <div class="wrap unit">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${r}">${t.allGames}</a> / <a href="${r}units/">${t.navUnits}</a> / <span>${esc(u.title)}</span></nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${r}${PFX}">${t.allGames}</a> / <a href="${r}units/">${t.navUnits}</a> / <span>${esc(u.title)}</span></nav>
   <header class="unit-hero">
     <div class="badges"><span class="badge g${u.band}">${gradeName(u.band)}</span><span class="badge kind">${t.unitPlan}</span></div>
     <h1>${esc(u.title)}</h1>
@@ -346,17 +376,17 @@ function buildLang(lang) {
       <div class="goal"><h3>${t.ican}</h3><ul class="ican">${u.ican.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
     </div>
     <aside class="panel">
-      <h3>${t.standards}</h3><ul class="stds">${u.standards.map(x => `<li><b>${t.standard} ${x}</b> ${STANDARDS[x].text}</li>`).join("")}</ul>
+      <h3>${t.standards}</h3><ul class="stds">${u.standards.map(x => `<li><b>${t.standard} ${x}</b> ${std(x)}</li>`).join("")}</ul>
       <h3>${t.vocab}</h3><p class="vocab">${u.vocab.map(v => `<span>${esc(v)}</span>`).join("")}</p>
       <h3>${t.equipment}</h3><p>${equip.join(", ")}</p>
     </aside>
   </section>
   ${u.weeks.map((w, wi) => `<section class="block week"><h2>${t.week} ${wi + 1}: ${esc(w.theme)}</h2><div class="lessons">${w.lessons.map(l => { n++; return `<article class="lesson">
       <h3><span>${t.lesson} ${n}</span> ${esc(l.focus)}</h3>
-      <p class="lrow"><b>${t.warmUp}</b> <a href="${r}games/${l.warm}/">${esc(byId[l.warm].name)}</a></p>
+      <p class="lrow"><b>${t.warmUp}</b> <a href="${r}${PFX}games/${l.warm}/">${esc(byId[l.warm].name)}</a></p>
       <div class="lrow"><b>${t.mainGames}</b><div class="ugames">${l.games.map(id => gl(id)).join("")}</div></div>
       <p class="lrow close"><b>${t.closing}</b> ${esc(l.close)}</p>
-      <p class="lrow noprint"><a class="projlink" href="${r}games/${l.games[0]}/teach/">${PROJ_ICON}${t.teachBtn}</a></p>
+      <p class="lrow noprint"><a class="projlink" href="${r}${PFX}games/${l.games[0]}/teach/">${PROJ_ICON}${t.teachBtn}</a></p>
     </article>`; }).join("")}</div></section>`).join("")}
   <section class="block assess" id="assess">
     <h2>${t.assessment}</h2>
@@ -371,14 +401,14 @@ function buildLang(lang) {
   }
 
   /* assessment: hub, rubrics, checklist, exit tickets */
-  {
+  if (lang === "en") {
     const rel = P ? "../../" : "../";
     const url = `${base}assessment/`;
     urls.push(url);
-    const bandText = k => k.bands.map(b => labelOf("grades", b)).join(", ");
+    const bandText = k => k.bands.map(b => lab("grades", b)).join(", ");
     const tool = (href, title, text, cta) => `<a class="toolcard" href="${href}"><h3>${title}</h3><p>${text}</p><span class="btn primary">${cta}</span></a>`;
     write(`${P}assessment/index.html`, head({t, lang, title: `${t.assessTitle}: Free PE Rubrics, Checklists, and Exit Tickets | ${t.siteName}`, desc: t.assessLede, url, image: SITE + "assets/og.png", rel}) + `
-<div class="wrap assesshub"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navAssess}</span></nav>
+<div class="wrap assesshub"><nav class="crumbs"><a href="${rel}${PFX}">${t.allGames}</a> / <span>${t.navAssess}</span></nav>
   <h1>${t.assessTitle}</h1><p class="lede">${t.assessLede}</p>
   <div class="toolgrid">
     ${tool(`${rel}assessment/checklist/`, t.ckTitle, t.ckLede, t.ckOpen)}
@@ -388,7 +418,7 @@ function buildLang(lang) {
   <section class="block" id="rubrics"><h2>${t.rubricsTitle}</h2>
     <div class="unitgrid">${SKILLS.map(k => `<a class="unitcard rubriccard" href="${rel}assessment/rubrics/${k.id}/"><img src="${rel}assets/img/${k.art}.webp" alt="" width="80" height="94" loading="lazy"><span class="badge kind">${t.grades} ${bandText(k)}</span><h3>${esc(k.name)}</h3><p>${k.cues.map(esc).join(" &middot; ")}</p></a>`).join("")}</div>
   </section>
-  <section class="block"><h2>${t.unitChecklists}</h2><p>${t.unitChecklistsLede}</p><ul class="unitlinks">${UNITS.map(u => `<li><a href="${rel}units/${u.id}/#assess"><span class="badge g${u.band}">${labelOf("grades", u.band)}</span> ${esc(u.title)}</a></li>`).join("")}</ul></section>
+  <section class="block"><h2>${t.unitChecklists}</h2><p>${t.unitChecklistsLede}</p><ul class="unitlinks">${UNITS.map(u => `<li><a href="${rel}units/${u.id}/#assess"><span class="badge g${u.band}">${lab("grades", u.band)}</span> ${esc(u.title)}</a></li>`).join("")}</ul></section>
 </div>` + foot({t, rel, scripts: ["js/site.js"]}));
 
     for (const k of SKILLS) {
@@ -399,11 +429,11 @@ function buildLang(lang) {
       const title = `${k.name} Rubric and Skill Cues for PE`;
       const desc = `Free ${k.name.toLowerCase()} rubric for PE, grades ${bandText(k)}: 4 critical cues, a 4 level scoring rubric, common errors, a printable checklist, and games to practice.`;
       const kjson = [{"@context": "https://schema.org", "@type": "LearningResource", name: title, description: desc, url: kurl, learningResourceType: "Rubric", educationalLevel: `Grades ${bandText(k)}`, inLanguage: lang, isAccessibleForFree: true,
-        educationalAlignment: [{"@type": "AlignmentObject", alignmentType: "assesses", educationalFramework: "SHAPE America National Physical Education Standards (2024)", targetName: `Standard ${k.standard}`, targetDescription: STANDARDS[k.standard].text}]},
+        educationalAlignment: [{"@type": "AlignmentObject", alignmentType: "assesses", educationalFramework: "SHAPE America National Physical Education Standards (2024)", targetName: `Standard ${k.standard}`, targetDescription: std(k.standard)}]},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{"@type": "ListItem", position: 1, name: t.navAssess, item: url}, {"@type": "ListItem", position: 2, name: k.name, item: kurl}]}];
       write(`${P}assessment/rubrics/${k.id}/index.html`, head({t, lang, title: `${title} | ${t.siteName}`, desc, url: kurl, image: SITE + "assets/og.png", rel: r, jsonld: kjson}) + `
 <div class="wrap rubric">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${r}">${t.allGames}</a> / <a href="${r}assessment/">${t.navAssess}</a> / <span>${esc(k.name)}</span></nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${r}${PFX}">${t.allGames}</a> / <a href="${r}assessment/">${t.navAssess}</a> / <span>${esc(k.name)}</span></nav>
   <header class="game-hero">
     <div>
       <div class="badges"><span class="badge kind">${t.grades} ${bandText(k)}</span><span class="badge kind">${t.standard} ${k.standard}</span></div>
@@ -431,7 +461,7 @@ function buildLang(lang) {
     urls.push(`${base}assessment/checklist/`);
     write(`${P}assessment/checklist/index.html`, head({t, lang, title: `${t.ckTitle}: Free PE Skills Assessment Checklist for Tablets | ${t.siteName}`, desc: t.ckLede, url: `${base}assessment/checklist/`, image: SITE + "assets/og.png", rel: r2}) + `
 <div class="wrap checklist">
-  <nav class="crumbs noprint"><a href="${r2}">${t.allGames}</a> / <a href="${r2}assessment/">${t.navAssess}</a> / <span>${t.ckTitle}</span></nav>
+  <nav class="crumbs noprint"><a href="${r2}${PFX}">${t.allGames}</a> / <a href="${r2}assessment/">${t.navAssess}</a> / <span>${t.ckTitle}</span></nav>
   <h1 class="noprint">${t.ckTitle}</h1><p class="lede noprint">${t.ckLede}</p>
   <div class="ckbar noprint">
     <label>${t.ckClass} <select id="ckclass"></select></label>
@@ -452,7 +482,7 @@ function buildLang(lang) {
     urls.push(`${base}assessment/exit-tickets/`);
     write(`${P}assessment/exit-tickets/index.html`, head({t, lang, title: `${t.xTitle}: Free Printable PE Exit Tickets | ${t.siteName}`, desc: t.xLede, url: `${base}assessment/exit-tickets/`, image: SITE + "assets/og.png", rel: r2}) + `
 <div class="wrap exits">
-  <nav class="crumbs noprint"><a href="${r2}">${t.allGames}</a> / <a href="${r2}assessment/">${t.navAssess}</a> / <span>${t.xTitle}</span></nav>
+  <nav class="crumbs noprint"><a href="${r2}${PFX}">${t.allGames}</a> / <a href="${r2}assessment/">${t.navAssess}</a> / <span>${t.xTitle}</span></nav>
   <h1 class="noprint">${t.xTitle}</h1><p class="lede noprint">${t.xLede}</p>
   <div class="ckbar noprint">
     <label>${t.xType} <select id="xtype"><option value="skill">${t.xSkill}</option><option value="unit">${t.xUnit}</option><option value="general">${t.xGeneral}</option></select></label>
@@ -464,12 +494,12 @@ function buildLang(lang) {
   }
 
   /* skill cue posters */
-  {
+  if (lang === "en") {
     const rel = P ? "../../" : "../";
     const url = `${base}posters/`;
     urls.push(url);
     const all = [...SKILLS, ...POSTER_EXTRAS];
-    const bandText = k => k.bands.map(b => labelOf("grades", b)).join(", ");
+    const bandText = k => k.bands.map(b => lab("grades", b)).join(", ");
     const poster = (k, r) => `<article class="poster" data-id="${k.id}">
       <header><img class="plogo" src="${r}assets/img/head.webp" alt="" width="40" height="40"><span>${t.siteName}</span></header>
       <h2>${esc(k.name)}</h2>
@@ -478,7 +508,7 @@ function buildLang(lang) {
       <div class="pfoot">${SKILLS.includes(k) ? t.posterFoot : t.posterFoot2}</div>
     </article>`;
     write(`${P}posters/index.html`, head({t, lang, title: `${t.postersTitle}: Free Printable PE Skill Cue Posters | ${t.siteName}`, desc: t.postersLede, url, image: SITE + "assets/og.png", rel}) + `
-<div class="wrap posters"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navPosters}</span></nav>
+<div class="wrap posters"><nav class="crumbs"><a href="${rel}${PFX}">${t.allGames}</a> / <span>${t.navPosters}</span></nav>
   <h1>${t.postersTitle}</h1><p class="lede">${t.postersLede}</p>
   <div class="actions"><a class="btn primary" href="${rel}posters/all/">${t.printAllPosters}</a></div>
   <div class="postergrid">${all.map(k => `<a class="posterthumb" href="${rel}posters/${k.id}/"><div class="pscale">${poster(k, rel)}</div><span><b>${esc(k.name)}</b><small>${t.grades} ${bandText(k)}</small></span></a>`).join("")}</div>
@@ -491,7 +521,7 @@ function buildLang(lang) {
       const desc = `Free printable ${k.name.toLowerCase()} poster for PE with ${k.cues.length} cues: ${k.cues.join(", ")}. Letter size, color or black and white, with the Whistle referee cat.`;
       write(`${P}posters/${k.id}/index.html`, head({t, lang, title: `${k.name} Poster for PE: ${k.cues.join(", ")} | ${t.siteName}`, desc, url: purl, image: SITE + "assets/og.png", rel: r}) + `
 <div class="wrap posterpage">
-  <nav class="crumbs noprint"><a href="${r}">${t.allGames}</a> / <a href="${r}posters/">${t.navPosters}</a> / <span>${esc(k.name)}</span></nav>
+  <nav class="crumbs noprint"><a href="${r}${PFX}">${t.allGames}</a> / <a href="${r}posters/">${t.navPosters}</a> / <span>${esc(k.name)}</span></nav>
   <div class="posterbar noprint"><div><h1>${esc(k.name)} ${t.posterWord}</h1><p class="lede">${desc}</p></div>
     <div class="actions"><button type="button" class="btn primary" data-print>${t.printPoster}</button><button type="button" class="btn" id="bw" aria-pressed="false">${t.blackWhite}</button>${isSkill ? `<a class="btn" href="${r}assessment/rubrics/${k.id}/">${t.seeRubric}</a>` : ""}</div></div>
   <div class="posterwrap">${poster(k, r)}</div>
@@ -506,19 +536,19 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
   }
 
   /* teacher resources: sub plans, rainy day lessons, parent letters */
-  {
+  if (lang === "en") {
     const rel = P ? "../../" : "../";
     const url = `${base}teacher-resources/`;
     urls.push(url);
     const byId = Object.fromEntries(games.map(g => [g.id, g]));
-    const gradeName = b => `${t.grades} ${labelOf("grades", b)}`;
-    const gameBlock = (id, r, label, mins) => { const g = byId[id]; return `<article class="subgame"><h3><span>${label}${mins ? ` &middot; ${mins} ${t.min}` : ""}</span> <a href="${r}games/${id}/">${esc(g.name)}</a></h3><p class="lede">${esc(g.tagline)}</p>
-      <p><b>${t.equipment}:</b> ${g.equipment.map(e => labelOf("equipment", e)).join(", ")}</p>
+    const gradeName = b => `${t.grades} ${lab("grades", b)}`;
+    const gameBlock = (id, r, label, mins) => { const g = byId[id]; return `<article class="subgame"><h3><span>${label}${mins ? ` &middot; ${mins} ${t.min}` : ""}</span> <a href="${r}${PFX}games/${id}/">${esc(g.name)}</a></h3><p class="lede">${esc(g.tagline)}</p>
+      <p><b>${t.equipment}:</b> ${g.equipment.map(e => lab("equipment", e)).join(", ")}</p>
       <div class="subcols"><div><h4>${t.setUp}</h4><ol>${g.setup.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div><div><h4>${t.howToPlay}</h4><ol>${g.play.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div></div>
       <p class="safety"><b>${t.safetyWord}:</b> ${g.safety.map(esc).join(" ")}</p></article>`; };
     const card3 = (href, title, text) => `<a class="toolcard" href="${href}"><h3>${title}</h3><p>${text}</p></a>`;
     write(`${P}teacher-resources/index.html`, head({t, lang, title: `${t.resTitle}: PE Sub Plans, Rainy Day Lessons, Parent Letters | ${t.siteName}`, desc: t.resLede, url, image: SITE + "assets/og.png", rel}) + `
-<div class="wrap reshub"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navTeachers}</span></nav>
+<div class="wrap reshub"><nav class="crumbs"><a href="${rel}${PFX}">${t.allGames}</a> / <span>${t.navTeachers}</span></nav>
   <h1>${t.resTitle}</h1><p class="lede">${t.resLede}</p>
   <section class="block"><h2>${t.subTitle}</h2><p>${t.subLede}</p><div class="toolgrid four">${SUB_PLANS.map(pl => card3(`${rel}teacher-resources/sub-plans/${pl.band}/`, `${gradeName(pl.band)}`, pl.games.map(id => esc(byId[id].name)).join(", "))).join("")}</div></section>
   <section class="block"><h2>${t.rainyTitle}</h2><p>${t.rainyLede}</p><div class="toolgrid four">${RAINY_DAY.map(pl => card3(`${rel}teacher-resources/rainy-day-pe/#${pl.band}`, `${gradeName(pl.band)}: ${esc(pl.title)}`, pl.games.map(id => esc(byId[id].name)).join(", "))).join("")}</div></section>
@@ -535,7 +565,7 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
       const mins = [5, ...pl.games.map(() => 10), 5];
       write(`${P}teacher-resources/sub-plans/${pl.band}/index.html`, head({t, lang, title: `${title} | ${t.siteName}`, desc, url: surl, image: SITE + "assets/og.png", rel: r}) + `
 <div class="wrap subplan">
-  <nav class="crumbs noprint"><a href="${r}">${t.allGames}</a> / <a href="${r}teacher-resources/">${t.navTeachers}</a> / <span>${title}</span></nav>
+  <nav class="crumbs noprint"><a href="${r}${PFX}">${t.allGames}</a> / <a href="${r}teacher-resources/">${t.navTeachers}</a> / <span>${title}</span></nav>
   <h1>${title}</h1><p class="lede">${desc}</p>
   <div class="actions noprint"><button type="button" class="btn primary" data-print>${t.printPlan}</button><a class="btn" href="${r}cards/?ids=${[pl.warm, ...pl.games, pl.cool].join(",")}">${t.printPlanCards}</a></div>
   <section class="block"><h2>${t.subInfo}</h2><table class="filltable">${t.subFields.map(f => `<tr><th>${f}</th><td></td></tr>`).join("")}</table></section>
@@ -555,9 +585,9 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
       urls.push(rurl);
       write(`${P}teacher-resources/rainy-day-pe/index.html`, head({t, lang, title: `${t.rainyTitle}: Indoor and Classroom PE Lessons for K-12 | ${t.siteName}`, desc: t.rainyLede, url: rurl, image: SITE + "assets/og.png", rel: r}) + `
 <div class="wrap rainy">
-  <nav class="crumbs noprint"><a href="${r}">${t.allGames}</a> / <a href="${r}teacher-resources/">${t.navTeachers}</a> / <span>${t.rainyTitle}</span></nav>
+  <nav class="crumbs noprint"><a href="${r}${PFX}">${t.allGames}</a> / <a href="${r}teacher-resources/">${t.navTeachers}</a> / <span>${t.rainyTitle}</span></nav>
   <h1>${t.rainyTitle}</h1><p class="lede">${t.rainyLede}</p>
-  <div class="actions noprint"><button type="button" class="btn" data-print>${t.print}</button><a class="btn" href="${r}browse/small-space/">${t.allSmallSpace}</a></div>
+  <div class="actions noprint"><button type="button" class="btn" data-print>${t.print}</button><a class="btn" href="${r}${PFX}browse/small-space/">${t.allSmallSpace}</a></div>
   ${RAINY_DAY.map(pl => `<section class="block rainyplan" id="${pl.band}"><h2>${gradeName(pl.band)}: ${esc(pl.title)}</h2><p class="note"><b>${t.tipWord}:</b> ${esc(pl.tip)}</p>
     ${gameBlock(pl.warm, r, t.warmUp, 5)}${pl.games.map(id => gameBlock(id, r, t.gameWord, 10)).join("")}${gameBlock(pl.cool, r, t.coolDown, 5)}</section>`).join("")}
 </div>` + foot({t, rel: r, scripts: ["js/site.js"]}));
@@ -568,7 +598,7 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
       const lurl = `${base}teacher-resources/parent-letters/`;
       urls.push(lurl);
       write(`${P}teacher-resources/parent-letters/index.html`, head({t, lang, title: `${t.lettersTitle}: Free PE Parent Letter Templates | ${t.siteName}`, desc: t.lettersLede, url: lurl, image: SITE + "assets/og.png", rel: r}) + `
-<div class="wrap"><nav class="crumbs"><a href="${r}">${t.allGames}</a> / <a href="${r}teacher-resources/">${t.navTeachers}</a> / <span>${t.lettersTitle}</span></nav>
+<div class="wrap"><nav class="crumbs"><a href="${r}${PFX}">${t.allGames}</a> / <a href="${r}teacher-resources/">${t.navTeachers}</a> / <span>${t.lettersTitle}</span></nav>
   <h1>${t.lettersTitle}</h1><p class="lede">${t.lettersLede}</p>
   <div class="toolgrid">${LETTERS.map(l => card3(`${r}teacher-resources/parent-letters/${l.id}/`, esc(l.title), esc(l.lede))).join("")}</div></div>` + foot({t, rel: r, scripts: ["js/site.js"]}));
       const fmt = body => body.split("\n\n").map(par => {
@@ -584,7 +614,7 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
         urls.push(u2);
         write(`${P}teacher-resources/parent-letters/${l.id}/index.html`, head({t, lang, title: `${l.title}: Free Editable Template | ${t.siteName}`, desc: `${l.lede} Free, editable, and printable. Type your name and school once and every letter fills in.`, url: u2, image: SITE + "assets/og.png", rel: r2}) + `
 <div class="wrap letterpage">
-  <nav class="crumbs noprint"><a href="${r2}">${t.allGames}</a> / <a href="${r2}teacher-resources/">${t.navTeachers}</a> / <a href="${r2}teacher-resources/parent-letters/">${t.lettersTitle}</a> / <span>${esc(l.title)}</span></nav>
+  <nav class="crumbs noprint"><a href="${r2}${PFX}">${t.allGames}</a> / <a href="${r2}teacher-resources/">${t.navTeachers}</a> / <a href="${r2}teacher-resources/parent-letters/">${t.lettersTitle}</a> / <span>${esc(l.title)}</span></nav>
   <h1 class="noprint">${esc(l.title)}</h1><p class="lede noprint">${esc(l.lede)}</p>
   <div class="ckbar noprint">${["teacher", "school", "email", "date", "grade"].filter(k => l.body.includes(`{${k}}`)).map(k => `<label>${t.fieldLabels[k]} <input data-in="${k}" placeholder="${t.fieldHints[k]}"></label>`).join("")}<button type="button" class="btn primary" data-print>${t.print}</button></div>
   <p class="hint noprint">${t.letterHint}</p>
@@ -603,7 +633,7 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
   }
 
   /* cards */
-  {
+  if (lang === "en") {
     const rel = P ? "../../" : "../";
     const url = `${base}cards/`;
     urls.push(url);
@@ -617,7 +647,7 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
   }
 
   /* adaptive PE guide */
-  {
+  if (lang === "en") {
     const rel = P ? "../../" : "../";
     const url = `${base}adaptive-pe/`;
     urls.push(url);
@@ -625,7 +655,7 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
     const counts = k => games.filter(g => g.access.includes(k)).length;
     const jsonld = [{"@context": "https://schema.org", "@type": "Article", headline: "Adaptive PE: How to Include Every Student in PE Games", url, inLanguage: lang, publisher: {"@type": "Organization", name: t.siteName, url: base}, image: SITE + "assets/og.png"}];
     write(`${P}adaptive-pe/index.html`, head({t, lang, title: `Adaptive PE: How to Include Every Student in PE Games | ${t.siteName}`, desc: "A practical adaptive PE guide for K-12 teachers: the STEP method, ideas for students with mobility, vision, hearing, and sensory needs, equipment lists, and games that adapt easily.", url, image: SITE + "assets/og.png", rel, jsonld}) + `
-<div class="wrap about adaptive"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navAdaptive}</span></nav>
+<div class="wrap about adaptive"><nav class="crumbs"><a href="${rel}${PFX}">${t.allGames}</a> / <span>${t.navAdaptive}</span></nav>
   <h1>Adaptive PE: including every student</h1>
   <div class="aboutgrid"><div>
     <p class="lede">Every game in the Playbook has an "Including every student" section with ideas for mobility, vision, hearing, and sensory needs. This guide explains the thinking behind those ideas so you can adapt any activity on the spot.</p>
@@ -670,9 +700,9 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
     <p>Pool noodles, bell balls, a portable ramp or slide, oversized and foam balls, balloons and beach balls, floor tape, scarves, scooter boards, colored cards, and a light-up or flag signal.</p>
     <h2>Games that adapt easily</h2>
     <ul class="plain">
-      <li><a href="${rel}browse/${coll("seated-pe-games").slug}/">Seated and wheelchair-friendly games</a> (${counts("seated")})</li>
-      <li><a href="${rel}browse/${coll("low-stimulation-pe-games").slug}/">Calm and lower stimulation games</a> (${counts("calm")})</li>
-      <li><a href="${rel}browse/${coll("non-contact-pe-games").slug}/">Non-contact games</a> (${counts("noncontact")})</li>
+      <li><a href="${rel}${PFX}browse/${coll("seated-pe-games").slug}/">Seated and wheelchair-friendly games</a> (${counts("seated")})</li>
+      <li><a href="${rel}${PFX}browse/${coll("low-stimulation-pe-games").slug}/">Calm and lower stimulation games</a> (${counts("calm")})</li>
+      <li><a href="${rel}${PFX}browse/${coll("non-contact-pe-games").slug}/">Non-contact games</a> (${counts("noncontact")})</li>
       <li><a href="${rel}?access=lowvision">Games easy to adapt for low vision</a> (${counts("lowvision")})</li>
     </ul>
     <p class="note">These ideas are general teaching suggestions. Each student's IEP or 504 plan, and their family and therapists, are the best guide to what works for them.</p>
@@ -681,14 +711,14 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
   }
 
   /* about */
-  {
+  if (lang === "en") {
     const rel = P ? "../../" : "../";
     const url = `${base}about/`;
     urls.push(url);
     const count = k => games.filter(g => g.grades.includes(k)).length;
     const classic = games.filter(g => g.kind === "classic").length;
     write(`${P}about/index.html`, head({t, lang, title: `About | ${t.siteName}`, desc: t.siteDesc, url, image: SITE + "assets/og.png", rel}) + `
-<div class="wrap about"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navAbout}</span></nav>
+<div class="wrap about"><nav class="crumbs"><a href="${rel}${PFX}">${t.allGames}</a> / <span>${t.navAbout}</span></nav>
   <h1>About the Playbook</h1>
   <div class="aboutgrid"><div>
     <p class="lede">Whistle Playbook is a free library of physical education games for K-12 teachers. Every game is written to be taught tomorrow: a court diagram, setup steps, teaching cues, safety notes, and four ready-made adaptations.</p>
@@ -713,11 +743,11 @@ ${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
 
   /* projector lesson mode, one page per game (not indexed) */
   for (const g of games) {
-    const T = t.teach, rel3 = "../../../";
+    const T = t.teach, rel3 = (P ? "../" : "") + "../../../";
     const data = {id: g.id, name: g.name, tagline: g.tagline, minutes: g.minutes, intensity: g.intensity, players: g.players, grades: gradeText(g),
-      equipLabels: g.equipment.map(e => labelOf("equipment", e)), ican: g.ican, setup: g.setup, play: g.play, cues: g.cues, safety: g.safety,
+      equipLabels: g.equipment.map(e => lab("equipment", e)), ican: g.ican, setup: g.setup, play: g.play, cues: g.cues, safety: g.safety,
       variations: g.variations, question: g.question, guide: g.guide, diagram: g.diagram};
-    write(`games/${g.id}/teach/index.html`, `<!DOCTYPE html>
+    write(`${P}games/${g.id}/teach/index.html`, `<!DOCTYPE html>
 <html lang="${LANGS[lang].htmlLang}">
 <head>
 <meta charset="utf-8">
@@ -813,13 +843,13 @@ window.T = ${JSON.stringify(Object.fromEntries(Object.entries(T)))};</script>
 function browseBlock(t, rel) {
   const group = key => COLLECTIONS.filter(c => c.key === key || (key === "skills" && ["equipment", "space", "origin", "access", "ids"].includes(c.key)));
   return `<section class="browseblock"><h2>${t.browseTitle}</h2><div class="browsecols">${["grades", "seasons", "skills"].map(k => `
-    <div><h3>${t.browseBy[k]}</h3><ul>${group(k).map(c => `<li><a href="${rel}browse/${c.slug}/">${c.h1}</a></li>`).join("")}</ul></div>`).join("")}</div></section>`;
+    <div><h3>${t.browseBy[k]}</h3><ul>${group(k).map(c => `<li><a href="${rel}${PFX}browse/${c.slug}/">${coll(c).h1}</a></li>`).join("")}</ul></div>`).join("")}</div></section>`;
 }
 
 function footLinks(t, rel) {
   const group = key => COLLECTIONS.filter(c => c.key === key || (key === "skills" && ["equipment", "space", "origin", "access", "ids"].includes(c.key)));
   return `<nav class="footlinks" aria-label="${t.browseTitle}">${["grades", "seasons", "skills"].map(k => `
-    <p><span>${t.browseBy[k]}:</span> ${group(k).map(c => `<a href="${rel}browse/${c.slug}/">${c.h1}</a>`).join(" &middot; ")}</p>`).join("")}</nav>`;
+    <p><span>${t.browseBy[k]}:</span> ${group(k).map(c => `<a href="${rel}${PFX}browse/${c.slug}/">${coll(c).h1}</a>`).join(" &middot; ")}</p>`).join("")}</nav>`;
 }
 
 /* ---------- run ---------- */
