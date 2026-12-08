@@ -85,3 +85,19 @@ const SKILLS = [
     errors: ["Arguing calls", "Celebrating in a way that teases others", "Quitting when losing"]}
 ];
 const LEVELS = ["Beginning", "Developing", "Proficient", "Advanced"];
+
+/* Extra classroom posters (no rubric). Same shape as a skill for the poster pages. */
+const POSTER_EXTRAS = [
+  {id: "pe-expectations", name: "PE Class Expectations", art: "ref/whistle", bands: ["k2", "35", "68", "912"],
+    cues: ["Be safe", "Be respectful", "Be responsible", "Try your best"],
+    detail: ["Use equipment the right way and watch your space.", "Kind words, fair play, and listening ears.", "Be on time, ready to move, and help clean up.", "Effort counts more than winning."]},
+  {id: "stop-signal", name: "Stop Signal", art: "ref/direction", bands: ["k2", "35", "68"],
+    cues: ["Freeze", "Equipment down", "Hands on knees", "Eyes on me"],
+    detail: ["Stop moving right away when you hear the whistle.", "Put the ball or equipment on the floor and let go.", "Stand tall or sit, hands still.", "Look at the teacher and listen."]},
+  {id: "personal-space", name: "Personal Space", art: "cats/figure-skating", bands: ["k2", "35"],
+    cues: ["Arms out, no touching", "Heads up", "Find open space", "Stop with control"],
+    detail: ["Your space bubble is as wide as your arms.", "Look where you are going.", "Move away from crowds toward empty spots.", "Bend your knees to stop on the signal."]},
+  {id: "fitness-components", name: "Health-Related Fitness", art: "cats/marathon", bands: ["35", "68", "912"],
+    cues: ["Cardio endurance", "Muscular strength", "Muscular endurance", "Flexibility"],
+    detail: ["Heart and lungs working for a long time: jog, jump rope, dance.", "Moving a heavy load a few times: push-ups, squats with weight.", "Moving many times without tiring: planks, wall sits.", "Moving joints through their full range: stretches and yoga. Body composition is the fifth part."]}
+];

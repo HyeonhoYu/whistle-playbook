@@ -17,8 +17,8 @@ const load = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), c
 const DATA = ["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/games-classic-2.js", "js/games-3.js"];
 [...DATA, "js/court.js", "js/adapt.js", "js/units.js", "js/skills.js"].forEach(load);
 for (const f of fs.existsSync(path.join(ROOT, "js/i18n")) ? fs.readdirSync(path.join(ROOT, "js/i18n")) : []) load("js/i18n/" + f);
-vm.runInContext("this.X = {SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
-const {SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT} = ctx.X;
+vm.runInContext("this.X = {POSTER_EXTRAS, SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
+const {POSTER_EXTRAS, SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT} = ctx.X;
 GAMES.forEach(g => { g.access = accessTags(g); });
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -83,7 +83,7 @@ ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="${rel}" aria-label="${t.siteName} home"><img class="avatar" src="${rel}assets/img/head.webp" alt="" width="36" height="36"><span class="brandtext">${t.siteName}<small>${t.siteTag}</small></span></a>
-  <nav><a href="${rel}">${t.navGames}</a><a href="${rel}browse/">${t.navBrowse}</a><a href="${rel}units/">${t.navUnits}</a><a href="${rel}assessment/">${t.navAssess}</a><a href="${rel}adaptive-pe/">${t.navAdaptive}</a><a href="${rel}cards/">${t.navCards}</a><a href="${rel}about/">${t.navAbout}</a></nav>
+  <nav><a href="${rel}">${t.navGames}</a><a href="${rel}browse/">${t.navBrowse}</a><a href="${rel}units/">${t.navUnits}</a><a href="${rel}assessment/">${t.navAssess}</a><a href="${rel}posters/">${t.navPosters}</a><a href="${rel}adaptive-pe/">${t.navAdaptive}</a><a href="${rel}cards/">${t.navCards}</a><a href="${rel}about/">${t.navAbout}</a></nav>
 </div></header>
 <main>`;
 }
@@ -406,7 +406,7 @@ function buildLang(lang) {
       <div class="badges"><span class="badge kind">${t.grades} ${bandText(k)}</span><span class="badge kind">${t.standard} ${k.standard}</span></div>
       <h1>${esc(k.name)} ${t.rubricWord}</h1>
       <p class="lede">${desc}</p>
-      <div class="actions noprint"><button type="button" class="btn" data-print>${t.print}</button><a class="btn" href="${r}assessment/checklist/?skill=${k.id}">${t.ckUse}</a><a class="btn" href="${r}assessment/exit-tickets/?skill=${k.id}">${t.xUse}</a></div>
+      <div class="actions noprint"><button type="button" class="btn" data-print>${t.print}</button><a class="btn" href="${r}assessment/checklist/?skill=${k.id}">${t.ckUse}</a><a class="btn" href="${r}assessment/exit-tickets/?skill=${k.id}">${t.xUse}</a><a class="btn" href="${r}posters/${k.id}/">${t.printPoster}</a></div>
     </div>
     <img class="heroimg" src="${r}assets/img/${k.art}.webp" alt="" width="360" height="420">
   </header>
@@ -458,6 +458,48 @@ function buildLang(lang) {
   </div>
   <div class="tickets" id="tickets"></div>
 </div>` + foot({t, rel: r2, scripts: ["js/skills.js", "js/units.js", "js/assess.js"]}));
+  }
+
+  /* skill cue posters */
+  {
+    const rel = P ? "../../" : "../";
+    const url = `${base}posters/`;
+    urls.push(url);
+    const all = [...SKILLS, ...POSTER_EXTRAS];
+    const bandText = k => k.bands.map(b => labelOf("grades", b)).join(", ");
+    const poster = (k, r) => `<article class="poster" data-id="${k.id}">
+      <header><img class="plogo" src="${r}assets/img/head.webp" alt="" width="40" height="40"><span>${t.siteName}</span></header>
+      <h2>${esc(k.name)}</h2>
+      <div class="pbody"><img class="part" src="${r}assets/img/${k.art}.webp" alt="" width="360" height="420">
+      <ol>${k.cues.map((c, i) => `<li><b>${esc(c)}</b><span>${esc(k.detail[i])}</span></li>`).join("")}</ol></div>
+      <div class="pfoot">${SKILLS.includes(k) ? t.posterFoot : t.posterFoot2}</div>
+    </article>`;
+    write(`${P}posters/index.html`, head({t, lang, title: `${t.postersTitle}: Free Printable PE Skill Cue Posters | ${t.siteName}`, desc: t.postersLede, url, image: SITE + "assets/og.png", rel}) + `
+<div class="wrap posters"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navPosters}</span></nav>
+  <h1>${t.postersTitle}</h1><p class="lede">${t.postersLede}</p>
+  <div class="actions"><a class="btn primary" href="${rel}posters/all/">${t.printAllPosters}</a></div>
+  <div class="postergrid">${all.map(k => `<a class="posterthumb" href="${rel}posters/${k.id}/"><div class="pscale">${poster(k, rel)}</div><span><b>${esc(k.name)}</b><small>${t.grades} ${bandText(k)}</small></span></a>`).join("")}</div>
+</div>` + foot({t, rel, scripts: ["js/site.js"]}));
+    for (const k of all) {
+      const r = P ? "../../../" : "../../";
+      const purl = `${base}posters/${k.id}/`;
+      urls.push(purl);
+      const isSkill = SKILLS.includes(k);
+      const desc = `Free printable ${k.name.toLowerCase()} poster for PE with ${k.cues.length} cues: ${k.cues.join(", ")}. Letter size, color or black and white, with the Whistle referee cat.`;
+      write(`${P}posters/${k.id}/index.html`, head({t, lang, title: `${k.name} Poster for PE: ${k.cues.join(", ")} | ${t.siteName}`, desc, url: purl, image: SITE + "assets/og.png", rel: r}) + `
+<div class="wrap posterpage">
+  <nav class="crumbs noprint"><a href="${r}">${t.allGames}</a> / <a href="${r}posters/">${t.navPosters}</a> / <span>${esc(k.name)}</span></nav>
+  <div class="posterbar noprint"><div><h1>${esc(k.name)} ${t.posterWord}</h1><p class="lede">${desc}</p></div>
+    <div class="actions"><button type="button" class="btn primary" data-print>${t.printPoster}</button><button type="button" class="btn" id="bw" aria-pressed="false">${t.blackWhite}</button>${isSkill ? `<a class="btn" href="${r}assessment/rubrics/${k.id}/">${t.seeRubric}</a>` : ""}</div></div>
+  <div class="posterwrap">${poster(k, r)}</div>
+</div>
+<script>document.getElementById("bw").onclick = function(){ const on = document.body.classList.toggle("bw"); this.setAttribute("aria-pressed", on); };</script>` + foot({t, rel: r, scripts: ["js/site.js"]}));
+    }
+    const r3 = P ? "../../../" : "../../";
+    write(`${P}posters/all/index.html`, head({t, lang, title: `${t.printAllPosters} | ${t.siteName}`, desc: t.postersLede, url: `${base}posters/all/`, image: SITE + "assets/og.png", rel: r3, noindex: true}) + `
+<div class="wrap posterpage"><div class="posterbar noprint"><div><h1>${t.printAllPosters}</h1><p class="lede">${all.length} ${t.posterPages}</p></div><div class="actions"><button type="button" class="btn primary" data-print>${t.printPoster}</button><button type="button" class="btn" id="bw" aria-pressed="false">${t.blackWhite}</button></div></div>
+${all.map(k => `<div class="posterwrap">${poster(k, r3)}</div>`).join("")}</div>
+<script>document.getElementById("bw").onclick = function(){ const on = document.body.classList.toggle("bw"); this.setAttribute("aria-pressed", on); };</script>` + foot({t, rel: r3, scripts: ["js/site.js"]}));
   }
 
   /* cards */

@@ -18,6 +18,10 @@
 
   document.querySelectorAll("[data-print]").forEach(b => b.addEventListener("click", () => window.print()));
 
+  /* Poster thumbnails: scale the full size poster to the card width. */
+  const fitPosters = () => document.querySelectorAll(".pscale").forEach(b => b.style.setProperty("--ps", b.clientWidth / b.firstElementChild.offsetWidth));
+  if(document.querySelector(".pscale")){ fitPosters(); addEventListener("resize", fitPosters); }
+
   /* ---------- library ---------- */
   const grid = document.getElementById("grid");
   if(grid && typeof FILTERS !== "undefined"){

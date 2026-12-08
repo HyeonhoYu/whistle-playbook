@@ -9,7 +9,7 @@ const UI = {
     siteName: "Whistle Playbook",
     siteTag: "Physical Education games for K-12",
     siteDesc: "Free PE games for K-12 teachers with court diagrams, SHAPE America standards, I can statements, and ready-made adaptations for every class.",
-    navGames: "Games", navUnits: "Units", navAssess: "Assessment", navBrowse: "Browse", navCards: "Print cards", navAbout: "About", navRules: "Rules",
+    navGames: "Games", navUnits: "Units", navAssess: "Assessment", navPosters: "Posters", navBrowse: "Browse", navCards: "Print cards", navAbout: "About", navRules: "Rules",
     heroKicker: "A sister site to", heroTitle: "Games ready for Monday.",
     heroLede: n => `${n} free Physical Education games for grades K-12, each with a court diagram, standards, I can statements, and four ways to adapt it. Filter by what you teach, what you have, and how much room you've got.`,
     heroBubble: "Tell me what you have. I'll find a game.",
@@ -54,6 +54,9 @@ const UI = {
     ckRosterHint: "One name per line. Names are saved only in this browser on this device.", ckTap: "Tap a box again to change it.",
     ckCsv: "Download spreadsheet (CSV)", ckClear: "Clear marks", ckPrivacy: "Your class data never leaves this device. Clearing your browser data will remove it, so download a spreadsheet to keep a copy.",
     xType: "Ticket type", xSkill: "Skill self check", xUnit: "Unit question", xGeneral: "General reflection", xPrint: "Print tickets",
+    postersTitle: "PE Skill Cue Posters", postersLede: "Free printable PE posters with the critical cues for every skill, plus class expectations and a stop signal. Letter size, in color or black and white, starring the Whistle referee cat.",
+    printAllPosters: "Print all posters", posterPages: "posters, one per page.", posterWord: "Poster", printPoster: "Print poster", blackWhite: "Black and white", seeRubric: "See the rubric",
+    posterFoot: "Skill cues from Whistle Playbook. Free rubrics and games at hyeonhoyu.github.io/whistle-playbook", posterFoot2: "Free PE games and posters at hyeonhoyu.github.io/whistle-playbook",
     teachBtn: "Projector mode", teachNewLabel: "New: Projector mode.", teachNew: "Teach any game from the big screen with a moving court, timer, random teams, scoreboard, and freeze signal. Press Projector mode on a game card.", teachHint: "Full screen view for teaching: moving court, timer, teams, and score.",
     teach: {
       title: "Projector mode", back: "Back to game", playCourt: "Play the court", pause: "Pause", resume: "Resume", start: "Start", reset: "Reset",
