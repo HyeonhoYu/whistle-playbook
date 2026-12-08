@@ -372,3 +372,32 @@ body.bw .poster .part{filter:grayscale(1) contrast(1.1)}
 .posterthumb small{color:var(--muted)}
 @media (max-width:860px){.posterwrap .poster{zoom:.45}}
 @media print{.posterwrap{margin:0;display:block;overflow:visible;break-after:page}.posterwrap:last-child{break-after:auto}.posterwrap .poster{zoom:1;margin:0 auto}.poster{-webkit-print-color-adjust:exact;print-color-adjust:exact}.posterpage .wrap{padding:0}}
+
+/* teacher resources */
+.toolgrid.four{grid-template-columns:repeat(4,1fr)}
+.filltable{width:100%;border-collapse:collapse;background:var(--surface)}
+.filltable th{width:34%;text-align:left;font-weight:600;padding:10px;border:1px solid var(--line);background:var(--chip)}
+.filltable td{border:1px solid var(--line);height:38px}
+.filltable.tall td{height:64px}
+.rules li{margin:6px 0}
+.note{background:var(--surface);border-left:5px solid var(--yellow);padding:10px 14px;border-radius:6px}
+.timeline{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.timeline li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.timeline b{color:var(--turf);margin-right:4px}
+.subgame{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0;break-inside:avoid}
+.subgame h3{margin:0 0 4px;font-size:1.5rem}
+.subgame h3 span{display:block;font-size:.85rem;color:var(--turf);text-transform:uppercase;letter-spacing:.06em}
+.subgame .lede{margin:0 0 6px;font-size:1rem}
+.subcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.subcols h4{margin:6px 0 4px}
+.subcols ol{margin:0;padding-left:1.2em}
+.safety{color:var(--muted);font-size:.95rem}
+.letter{background:#fff;color:#18221D;max-width:7.5in;margin:16px auto;padding:.7in .8in;border:1px solid var(--line);box-shadow:0 6px 0 rgba(0,0,0,.06);font-size:1.05rem;line-height:1.55;outline:none}
+.letter:focus{box-shadow:0 0 0 3px var(--yellow)}
+.letter p:first-child{font-weight:600}
+.fld{background:#FDF3CF;border-radius:4px;padding:0 3px}
+.fld:not(.blank){background:none;padding:0}
+.letter .box{display:inline-block;width:14px;height:14px;border:2px solid #18221D;border-radius:3px;vertical-align:-2px;margin-right:4px}
+@media (max-width:860px){.toolgrid.four,.subcols{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.toolgrid,.toolgrid.four,.subcols{grid-template-columns:1fr}}
+@media print{.letter{border:0;box-shadow:none;margin:0 auto;padding:.3in 0}.fld{background:none}.subgame{border:1px solid #bbb}}
