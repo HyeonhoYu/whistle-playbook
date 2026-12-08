@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palos de ritmo: Modo proyector | Whistle Playbook</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../../../assets/img/head.webp">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../css/teach.css">
+</head>
+<body>
+<header class="tbar">
+  <a class="tback" href="../" aria-label="Volver al juego"><img src="../../../../assets/img/head.webp" alt="" width="40" height="40"><span><b>Palos de ritmo</b><small>Grados K-2, 3-5, 6-8 &middot; 15 minutos</small></span></a>
+  <button type="button" class="tmini" id="tmini" hidden><span>Cronómetro</span><b>0:00</b></button>
+  <button type="button" class="smini" id="smini" hidden aria-label="Marcador"></button>
+  <nav class="tools">
+    <button type="button" data-open="timer" aria-pressed="false">Cronómetro</button>
+    <button type="button" data-open="teams" aria-pressed="false">Equipos</button>
+    <button type="button" data-open="score" aria-pressed="false">Marcador</button>
+    <button type="button" class="freezebtn" id="freezeBtn">Alto</button>
+  </nav>
+</header>
+<main class="stage">
+  <section class="courtbox">
+    <div id="court"></div>
+    <div class="cctrl"><button type="button" class="tbtn primary" id="anim" aria-pressed="false">Animar la cancha</button><button type="button" class="tbtn" id="resetCourt">Volver al inicio</button><button type="button" class="tbtn" id="speed">Velocidad: normal</button></div>
+  </section>
+  <section class="slides">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="slidebody" id="slidebody" aria-live="polite"></div>
+    <div class="snav"><button type="button" class="tbtn" id="prev">Atrás</button><span id="slidecount"></span><button type="button" class="tbtn primary" id="next">Siguiente</button></div>
+  </section>
+</main>
+<footer class="tfoot">
+  <button type="button" class="tlink" id="sound"></button>
+  <button type="button" class="tlink" id="fs">Pantalla completa</button>
+  <button type="button" class="tlink" id="help">Teclas</button>
+  <p id="keys" hidden>Flechas derecha e izquierda: siguiente y atrás. Espacio: animar la cancha. T: iniciar o pausar el cronómetro. F: alto. 1, 2, 3: cronómetro, equipos, marcador. Esc: cerrar un panel.</p>
+  <a class="tlink" href="../">Volver al juego</a>
+</footer>
+<div class="panels" id="panels" hidden>
+  <section class="panel" id="p-timer" hidden aria-label="Cronómetro">
+    <button type="button" class="pclose" aria-label="Cerrar">Cerrar</button>
+    <p class="tround" id="tround"></p>
+    <div class="tbig" id="tbig">0:00</div>
+    <div class="trow"><button type="button" class="tbtn primary huge" id="tstart">Iniciar</button><button type="button" class="tbtn huge" id="treset">Reiniciar</button></div>
+    <div class="tset">
+      <div><span>Duración</span><button type="button" class="chipbtn" data-adj="-60">-1 min</button><button type="button" class="chipbtn" data-adj="-10">-10</button><b id="tlen"></b><button type="button" class="chipbtn" data-adj="10">+10</button><button type="button" class="chipbtn" data-adj="60">+1 min</button></div>
+      <div class="presets" id="presets"></div>
+      <div><span>Rondas</span><button type="button" class="chipbtn" data-rounds="-1">-</button><b id="trounds"></b><button type="button" class="chipbtn" data-rounds="1">+</button><span>Tiempo de rotación</span><button type="button" class="chipbtn" data-rest="-1">-</button><b id="trest"></b><button type="button" class="chipbtn" data-rest="1">+</button></div>
+    </div>
+  </section>
+  <section class="panel" id="p-teams" hidden aria-label="Equipos">
+    <button type="button" class="pclose" aria-label="Cerrar">Cerrar</button>
+    <h2>Equipos</h2>
+    <div class="tform">
+      <label>Número de estudiantes <input type="number" id="nstudents" min="2" max="60"></label>
+      <label>Número de equipos <input type="number" id="nteams" min="2" max="8"></label>
+      <button type="button" class="tbtn primary" id="maketeams">Formar equipos</button>
+      <button type="button" class="tlink" id="rosterToggle">Usar nombres</button>
+    </div>
+    <div id="rosterwrap" hidden><textarea id="roster" rows="4" placeholder="Ana&#10;Ben&#10;Chloe"></textarea><p class="hint">Un nombre por línea, o separados por comas. Los nombres se quedan solo en esta computadora.</p></div>
+    <p class="hint">¿Sin nombres? Los estudiantes se numeran y cada número va al equipo indicado.</p>
+    <div class="teamsout" id="teamsout"></div>
+  </section>
+  <section class="panel" id="p-score" hidden aria-label="Marcador">
+    <button type="button" class="pclose" aria-label="Cerrar">Cerrar</button>
+    <div class="board" id="board"></div>
+    <div class="trow small"><button type="button" class="tlink" id="sremove">Quitar equipo</button><button type="button" class="tlink" id="sadd">Añadir equipo</button><button type="button" class="tlink" id="sreset">Reiniciar</button></div>
+  </section>
+</div>
+<div class="freeze" id="freeze" hidden tabindex="-1" role="alertdialog" aria-label="Alto">
+  <img src="../../../../assets/img/ref/whistle.webp" alt="" width="360" height="420">
+  <div><p class="fbig">Alto</p><p class="fsub">Manos en las rodillas. Ojos en mí.</p><p class="ftap">Toca la pantalla o pulsa F para seguir</p></div>
+</div>
+<script>window.GAME = {"id":"rhythm-sticks","name":"Palos de ritmo","tagline":"Golpea, voltea y pasa palos siguiendo un ritmo constante, solo y luego en pareja.","minutes":15,"intensity":1,"players":"Parejas, 2 palos cada uno","grades":"K-2, 3-5, 6-8","equipLabels":["Palos de ritmo","Música"],"ican":["Puedo mantener un ritmo constante con los palos.","Puedo pasar un palo a mi compañero al ritmo."],"setup":["Las parejas se sientan frente a frente, a un paso de distancia, con 2 palos cada uno. Usa música con un ritmo lento y constante."],"play":["Aprendan patrones individuales: golpear el suelo, golpear los palos entre sí, golpear los palos del compañero.","Construyan una serie de 8 tiempos: suelo, juntos, pase derecho, juntos, suelo, juntos, pase izquierdo, juntos.","Pasen un palo a la mano del compañero al ritmo (lánzalo derecho y atrápalo por el centro).","Aceleren cuando las parejas tengan confianza. Los grupos de cuatro pueden pasar en cuadrado."],"cues":["Di los tiempos en voz alta.","Lanza derecho, atrapa por el centro.","Mantén el ritmo, aunque se caiga un palo."],"safety":["Los palos se mantienen bajos, sin balancearlos.","Lanza con suavidad."],"variations":{"easier":"Solo golpes individuales.","harder":"Pasen dos palos a la vez, o creen una nueva serie de 16 tiempos.","small":"Usa lápices en los pupitres.","inclusive":"Un solo palo, y golpes sobre las piernas o la mesa."},"question":"¿Cómo usan el ritmo en sus juegos las personas de todo el mundo?","guide":"ref/point","diagram":{"court":"open","els":[{"t":"p","k":"a","x":400,"y":300},{"t":"p","k":"b","x":600,"y":300},{"t":"line","x1":440,"y1":270,"x2":440,"y2":330},{"t":"line","x1":560,"y1":270,"x2":560,"y2":330},{"t":"pass","d":[[450,260],[500,220],[550,260]]},{"t":"text","x":500,"y":440,"s":"Suelo, juntos, pase, juntos"}]}};
+window.T = {"title":"Modo proyector","back":"Volver al juego","playCourt":"Animar la cancha","pause":"Pausa","resume":"Seguir","start":"Iniciar","reset":"Reiniciar","speedNormal":"Velocidad: normal","speedSlow":"Velocidad: lenta","resetCourt":"Volver al inicio","sGoal":"Meta","sSetup":"Preparación","sPlay":"Cómo se juega","sCues":"Claves","sSafety":"Seguridad","sFit":"Ajústalo","sWrap":"Cierre","ican":"Yo puedo","equipment":"Material","players":"Jugadores","step":"Paso","thinkAbout":"Piensa","vars":{"easier":"Más fácil","harder":"Más difícil","small":"Espacio reducido","inclusive":"Inclusivo"},"prev":"Atrás","next":"Siguiente","timer":"Cronómetro","teams":"Equipos","score":"Marcador","freeze":"Alto","close":"Cerrar","sec":"s","min":"min","round":"Ronda","rounds":"Rondas","rest":"Tiempo de rotación","rotate":"Rotar","rotateNow":"Pasa a tu siguiente estación","length":"Duración","students":"Número de estudiantes","numTeams":"Número de equipos","makeTeams":"Formar equipos","useNames":"Usar nombres","namesHint":"Un nombre por línea, o separados por comas. Los nombres se quedan solo en esta computadora.","numbersHint":"¿Sin nombres? Los estudiantes se numeran y cada número va al equipo indicado.","team":"Equipo","plusOne":"Sumar un punto a","minusOne":"Quitar un punto a","addTeam":"Añadir equipo","removeTeam":"Quitar equipo","freezeBig":"Alto","freezeSub":"Manos en las rodillas. Ojos en mí.","freezeTap":"Toca la pantalla o pulsa F para seguir","soundOn":"Sonido activado","soundOff":"Sonido apagado","full":"Pantalla completa","exitFull":"Salir de pantalla completa","keysBtn":"Teclas","keys":"Flechas derecha e izquierda: siguiente y atrás. Espacio: animar la cancha. T: iniciar o pausar el cronómetro. F: alto. 1, 2, 3: cronómetro, equipos, marcador. Esc: cerrar un panel."};</script>
+<script src="../../../../js/court.js"></script>
+<script src="../../../../js/teach.js"></script>
+</body>
+</html>
