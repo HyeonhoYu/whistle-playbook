@@ -287,3 +287,60 @@ footer p{margin:0 0 6px}
 .unitlinks a{display:inline-flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;text-decoration:none;color:var(--ink);font-weight:600}
 @media (max-width:760px){.lessons,.twocol2{grid-template-columns:1fr}}
 @media print{.lesson{break-inside:avoid}.ugame img{display:none}.lessons{grid-template-columns:1fr 1fr}.unitcard{break-inside:avoid}}
+
+/* assessment */
+.toolgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:10px 0 10px}
+.toolcard{display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none;color:var(--ink)}
+.toolcard h3{font-size:1.6rem;margin:0}
+.toolcard p{margin:0 0 6px;color:var(--muted);flex:1}
+.rubriccard img{float:right;width:64px;height:auto;border-radius:8px;align-self:flex-end;margin-top:-6px}
+.cuegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0;list-style:none;counter-reset:c}
+.cuegrid li{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--yellow);border-radius:10px;padding:14px;counter-increment:c}
+.cuegrid li::before{content:counter(c);font:700 2rem/1 "Barlow Condensed",sans-serif;color:var(--turf)}
+.cuegrid b{display:block;font-size:1.25rem;margin:4px 0 6px}
+.cuegrid span{color:var(--muted)}
+.rubtable{width:100%;border-collapse:collapse;background:var(--surface)}
+.rubtable th,.rubtable td{border:1px solid var(--line);padding:12px;vertical-align:top;text-align:left;width:25%}
+.rubtable th span{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;line-height:26px;margin-right:4px}
+.checktable.mini td:not(:first-child){width:18%}
+.ckbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:10px 0}
+.ckbar label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem}
+.ckbar select,.ckbar input,.checklist textarea{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.ckbar input[type=number]{width:90px}
+.ckbar .inl{display:flex;gap:6px}
+.ckbar .inl input{width:130px}
+.checklist textarea{width:min(520px,100%)}
+.hint{color:var(--muted);font-size:.9rem}
+.ckwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.ckgrid{border-collapse:collapse;width:100%;min-width:600px}
+.ckgrid th,.ckgrid td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.ckgrid thead th{font-size:.85rem;vertical-align:bottom;background:var(--chip);position:sticky;top:0}
+.ckgrid tbody th{white-space:nowrap;font-weight:600}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:110px;min-height:44px;border:2px dashed var(--line);border-radius:8px;background:none;font:600 .85rem inherit;color:var(--ink);cursor:pointer;width:100%}
+.mk.m1{background:#FBE3E3;border:2px solid #D64545}
+.mk.m2{background:#FDF3CF;border:2px solid #E0B020}
+.mk.m3{background:#DDF1E2;border:2px solid #3FA35B}
+.cklegend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cklegend .mk{width:auto;min-height:32px;cursor:default}
+.tickets{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--surface);border:1px solid var(--line)}
+.ticket{border:1px dashed #999;padding:18px 20px;min-height:340px}
+.ticket h3{font-size:1.4rem;margin:8px 0}
+.xname{font-size:.9rem;color:var(--muted);margin:0}
+.xq{font-weight:600}
+.xlist{list-style:none;padding:0}
+.xlist li{display:flex;gap:10px;align-items:center;margin:8px 0}
+.box{width:20px;height:20px;border:2px solid var(--ink);border-radius:4px;flex:none}
+.lines{height:56px;background:repeating-linear-gradient(transparent 0 27px,#bbb 27px 28px)}
+.lines.tall{height:112px}
+.faces{display:flex;justify-content:space-between;margin-top:12px;font-size:.9rem}
+@media (max-width:860px){.toolgrid,.cuegrid{grid-template-columns:1fr 1fr}.rubtable th,.rubtable td{display:block;width:auto}.rubtable thead{display:none}}
+@media print{.checklist h2{margin:0 0 8px}.ckwrap{border:0;overflow:visible}.mk{border:1px solid #999;min-height:28px;min-width:0}.tickets{border:0}.ticket{height:4.9in;break-inside:avoid}.exits .wrap{padding:0}}
+/* header with more sections: tagline hides first, then nav moves to its own scrollable row */
+.top nav a{white-space:nowrap}
+.brandtext{white-space:nowrap}
+@media (max-width:1180px){.brandtext small{display:none}}
+@media (max-width:860px){
+  .top .wrap{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:0}
+  .top nav{width:100%;overflow-x:auto;gap:18px;padding:8px 0 10px;scrollbar-width:none}
+  .top nav::-webkit-scrollbar{display:none}
+}

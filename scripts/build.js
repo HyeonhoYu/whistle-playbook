@@ -15,10 +15,10 @@ const ctx = {Math, console};
 vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, {filename: f});
 const DATA = ["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/games-classic-2.js", "js/games-3.js"];
-[...DATA, "js/court.js", "js/adapt.js", "js/units.js"].forEach(load);
+[...DATA, "js/court.js", "js/adapt.js", "js/units.js", "js/skills.js"].forEach(load);
 for (const f of fs.existsSync(path.join(ROOT, "js/i18n")) ? fs.readdirSync(path.join(ROOT, "js/i18n")) : []) load("js/i18n/" + f);
-vm.runInContext("this.X = {UNITS, LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
-const {UNITS, LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT} = ctx.X;
+vm.runInContext("this.X = {SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
+const {SKILLS, LEVELS, UNITS, LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT} = ctx.X;
 GAMES.forEach(g => { g.access = accessTags(g); });
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -40,6 +40,11 @@ for (const g of GAMES) {
 for (const u of UNITS) {
   for (const w of u.weeks) for (const l of w.lessons) for (const id of [l.warm, ...l.games]) if (!ids.has(id)) throw new Error(`unit ${u.id}: unknown game ${id}`);
   if (/[\u2013\u2014]/.test(JSON.stringify(u))) throw new Error(`unit ${u.id}: contains a dash character the style guide avoids`);
+}
+
+for (const k of SKILLS) {
+  if (!fs.existsSync(path.join(ROOT, "assets/img", k.art + ".webp"))) throw new Error(`skill ${k.id}: missing image ${k.art}`);
+  if (/[\u2013\u2014]/.test(JSON.stringify(k))) throw new Error(`skill ${k.id}: contains a dash character the style guide avoids`);
 }
 
 /* ---------- helpers ---------- */
@@ -78,7 +83,7 @@ ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="${rel}" aria-label="${t.siteName} home"><img class="avatar" src="${rel}assets/img/head.webp" alt="" width="36" height="36"><span class="brandtext">${t.siteName}<small>${t.siteTag}</small></span></a>
-  <nav><a href="${rel}">${t.navGames}</a><a href="${rel}browse/">${t.navBrowse}</a><a href="${rel}units/">${t.navUnits}</a><a href="${rel}adaptive-pe/">${t.navAdaptive}</a><a href="${rel}cards/">${t.navCards}</a><a href="${rel}about/">${t.navAbout}</a></nav>
+  <nav><a href="${rel}">${t.navGames}</a><a href="${rel}browse/">${t.navBrowse}</a><a href="${rel}units/">${t.navUnits}</a><a href="${rel}assessment/">${t.navAssess}</a><a href="${rel}adaptive-pe/">${t.navAdaptive}</a><a href="${rel}cards/">${t.navCards}</a><a href="${rel}about/">${t.navAbout}</a></nav>
 </div></header>
 <main>`;
 }
@@ -350,8 +355,9 @@ function buildLang(lang) {
       <p class="lrow close"><b>${t.closing}</b> ${esc(l.close)}</p>
       <p class="lrow noprint"><a class="projlink" href="${r}games/${l.games[0]}/teach/">${PROJ_ICON}${t.teachBtn}</a></p>
     </article>`; }).join("")}</div></section>`).join("")}
-  <section class="block assess">
+  <section class="block assess" id="assess">
     <h2>${t.assessment}</h2>
+    <p class="noprint"><a href="${r}assessment/checklist/?unit=${u.id}">${t.ckUse}</a> &middot; <a href="${r}assessment/exit-tickets/?unit=${u.id}">${t.xUse}</a></p>
     <table class="checktable"><thead><tr><th>${t.lookFor}</th><th>${t.gotIt}</th><th>${t.gettingThere}</th><th>${t.notYet}</th></tr></thead>
     <tbody>${u.assess.check.map(c => `<tr><td>${esc(c)}</td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>
     <div class="twocol2"><div class="goal"><h3>${t.exitTicket}</h3><p>${esc(u.assess.exit)}</p></div><div class="goal"><h3>${t.summative}</h3><p>${esc(u.assess.summative)}</p></div></div>
@@ -359,6 +365,99 @@ function buildLang(lang) {
   <section class="block noprint"><h2>${t.moreUnits}</h2><div class="unitgrid">${[...UNITS.filter(x => x.id !== u.id && x.band === u.band), ...UNITS.filter(x => x.band !== u.band && x.weeks[0].lessons[0].games.some(id => byId[id].grades.includes(u.band)))].slice(0, 3).map(x => unitCard(x, r)).join("")}</div></section>
 </div>` + foot({t, rel: r, scripts: ["js/site.js"]}));
     }
+  }
+
+  /* assessment: hub, rubrics, checklist, exit tickets */
+  {
+    const rel = P ? "../../" : "../";
+    const url = `${base}assessment/`;
+    urls.push(url);
+    const bandText = k => k.bands.map(b => labelOf("grades", b)).join(", ");
+    const tool = (href, title, text, cta) => `<a class="toolcard" href="${href}"><h3>${title}</h3><p>${text}</p><span class="btn primary">${cta}</span></a>`;
+    write(`${P}assessment/index.html`, head({t, lang, title: `${t.assessTitle}: Free PE Rubrics, Checklists, and Exit Tickets | ${t.siteName}`, desc: t.assessLede, url, image: SITE + "assets/og.png", rel}) + `
+<div class="wrap assesshub"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navAssess}</span></nav>
+  <h1>${t.assessTitle}</h1><p class="lede">${t.assessLede}</p>
+  <div class="toolgrid">
+    ${tool(`${rel}assessment/checklist/`, t.ckTitle, t.ckLede, t.ckOpen)}
+    ${tool(`${rel}assessment/exit-tickets/`, t.xTitle, t.xLede, t.xOpen)}
+    ${tool("#rubrics", t.rubricsTitle, t.rubricsLede, t.rubricsSee)}
+  </div>
+  <section class="block" id="rubrics"><h2>${t.rubricsTitle}</h2>
+    <div class="unitgrid">${SKILLS.map(k => `<a class="unitcard rubriccard" href="${rel}assessment/rubrics/${k.id}/"><img src="${rel}assets/img/${k.art}.webp" alt="" width="80" height="94" loading="lazy"><span class="badge kind">${t.grades} ${bandText(k)}</span><h3>${esc(k.name)}</h3><p>${k.cues.map(esc).join(" &middot; ")}</p></a>`).join("")}</div>
+  </section>
+  <section class="block"><h2>${t.unitChecklists}</h2><p>${t.unitChecklistsLede}</p><ul class="unitlinks">${UNITS.map(u => `<li><a href="${rel}units/${u.id}/#assess"><span class="badge g${u.band}">${labelOf("grades", u.band)}</span> ${esc(u.title)}</a></li>`).join("")}</ul></section>
+</div>` + foot({t, rel, scripts: ["js/site.js"]}));
+
+    for (const k of SKILLS) {
+      const r = P ? "../../../../" : "../../../";
+      const kurl = `${base}assessment/rubrics/${k.id}/`;
+      urls.push(kurl);
+      const practice = games.filter(g => g.skills.includes(k.tag) && g.grades.some(b => k.bands.includes(b))).sort((a, b) => b.skills.indexOf(k.tag) === 0 ? 1 : -1).slice(0, 6);
+      const title = `${k.name} Rubric and Skill Cues for PE`;
+      const desc = `Free ${k.name.toLowerCase()} rubric for PE, grades ${bandText(k)}: 4 critical cues, a 4 level scoring rubric, common errors, a printable checklist, and games to practice.`;
+      const kjson = [{"@context": "https://schema.org", "@type": "LearningResource", name: title, description: desc, url: kurl, learningResourceType: "Rubric", educationalLevel: `Grades ${bandText(k)}`, inLanguage: lang, isAccessibleForFree: true,
+        educationalAlignment: [{"@type": "AlignmentObject", alignmentType: "assesses", educationalFramework: "SHAPE America National Physical Education Standards (2024)", targetName: `Standard ${k.standard}`, targetDescription: STANDARDS[k.standard].text}]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{"@type": "ListItem", position: 1, name: t.navAssess, item: url}, {"@type": "ListItem", position: 2, name: k.name, item: kurl}]}];
+      write(`${P}assessment/rubrics/${k.id}/index.html`, head({t, lang, title: `${title} | ${t.siteName}`, desc, url: kurl, image: SITE + "assets/og.png", rel: r, jsonld: kjson}) + `
+<div class="wrap rubric">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${r}">${t.allGames}</a> / <a href="${r}assessment/">${t.navAssess}</a> / <span>${esc(k.name)}</span></nav>
+  <header class="game-hero">
+    <div>
+      <div class="badges"><span class="badge kind">${t.grades} ${bandText(k)}</span><span class="badge kind">${t.standard} ${k.standard}</span></div>
+      <h1>${esc(k.name)} ${t.rubricWord}</h1>
+      <p class="lede">${desc}</p>
+      <div class="actions noprint"><button type="button" class="btn" data-print>${t.print}</button><a class="btn" href="${r}assessment/checklist/?skill=${k.id}">${t.ckUse}</a><a class="btn" href="${r}assessment/exit-tickets/?skill=${k.id}">${t.xUse}</a></div>
+    </div>
+    <img class="heroimg" src="${r}assets/img/${k.art}.webp" alt="" width="360" height="420">
+  </header>
+  <section class="block"><h2>${t.criticalCues}</h2>
+    <ol class="cuegrid">${k.cues.map((c, i) => `<li><b>${esc(c)}</b><span>${esc(k.detail[i])}</span></li>`).join("")}</ol>
+  </section>
+  <section class="block"><h2>${t.rubricTable}</h2>
+    <table class="rubtable"><thead><tr>${LEVELS.map((l, i) => `<th><span>${i + 1}</span> ${l}</th>`).join("")}</tr></thead><tbody><tr>${k.levels.map(x => `<td>${esc(x)}</td>`).join("")}</tr></tbody></table>
+  </section>
+  <section class="block twocol2">
+    <div class="goal"><h3>${t.commonErrors}</h3><ul>${k.errors.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="goal"><h3>${t.quickCheck}</h3><table class="checktable mini"><thead><tr><th>${t.cue}</th><th>${t.yes}</th><th>${t.notYet}</th></tr></thead><tbody>${k.cues.map(c => `<tr><td>${esc(c)}</td><td></td><td></td></tr>`).join("")}</tbody></table></div>
+  </section>
+  ${practice.length ? `<section class="block noprint"><h2>${t.practiceGames}</h2><div class="grid">${practice.map(g => card(g, t, r)).join("")}</div></section>` : ""}
+</div>` + foot({t, rel: r, scripts: ["js/site.js"]}));
+    }
+
+    const r2 = P ? "../../../" : "../../";
+    urls.push(`${base}assessment/checklist/`);
+    write(`${P}assessment/checklist/index.html`, head({t, lang, title: `${t.ckTitle}: Free PE Skills Assessment Checklist for Tablets | ${t.siteName}`, desc: t.ckLede, url: `${base}assessment/checklist/`, image: SITE + "assets/og.png", rel: r2}) + `
+<div class="wrap checklist">
+  <nav class="crumbs noprint"><a href="${r2}">${t.allGames}</a> / <a href="${r2}assessment/">${t.navAssess}</a> / <span>${t.ckTitle}</span></nav>
+  <h1 class="noprint">${t.ckTitle}</h1><p class="lede noprint">${t.ckLede}</p>
+  <div class="ckbar noprint">
+    <label>${t.ckClass} <select id="ckclass"></select></label>
+    <label>${t.ckNew} <span class="inl"><input id="ckname" placeholder="Class 2"><button type="button" class="btn" id="ckadd">${t.ckAdd}</button></span></label>
+    <label>${t.ckWhat} <select id="cktool"></select></label>
+    <label>${t.ckNum} <input id="cknum" type="number" min="1" max="60" value="24"></label>
+    <button type="button" class="linkbtn" id="ckrostertoggle">${t.ckRoster}</button>
+  </div>
+  <div id="ckrosterwrap" class="noprint" hidden><textarea id="ckroster" rows="5" placeholder="Ana&#10;Ben&#10;Chloe"></textarea><p class="hint">${t.ckRosterHint}</p></div>
+  <p class="cklegend noprint"><span class="mk m1">Not yet</span><span class="mk m2">Getting there</span><span class="mk m3">Got it</span> ${t.ckTap}</p>
+  <h2 id="cktitle"></h2>
+  <div class="ckwrap"><table class="ckgrid" id="ckgrid"></table></div>
+  <p id="ckstats" class="noprint"></p>
+  <div class="actions noprint"><button type="button" class="btn" id="ckcsv">${t.ckCsv}</button><button type="button" class="btn" id="ckprint">${t.print}</button><button type="button" class="linkbtn" id="ckclear">${t.ckClear}</button></div>
+  <p class="hint noprint">${t.ckPrivacy}</p>
+</div>` + foot({t, rel: r2, scripts: ["js/skills.js", "js/units.js", "js/assess.js"]}));
+
+    urls.push(`${base}assessment/exit-tickets/`);
+    write(`${P}assessment/exit-tickets/index.html`, head({t, lang, title: `${t.xTitle}: Free Printable PE Exit Tickets | ${t.siteName}`, desc: t.xLede, url: `${base}assessment/exit-tickets/`, image: SITE + "assets/og.png", rel: r2}) + `
+<div class="wrap exits">
+  <nav class="crumbs noprint"><a href="${r2}">${t.allGames}</a> / <a href="${r2}assessment/">${t.navAssess}</a> / <span>${t.xTitle}</span></nav>
+  <h1 class="noprint">${t.xTitle}</h1><p class="lede noprint">${t.xLede}</p>
+  <div class="ckbar noprint">
+    <label>${t.xType} <select id="xtype"><option value="skill">${t.xSkill}</option><option value="unit">${t.xUnit}</option><option value="general">${t.xGeneral}</option></select></label>
+    <label><span>&nbsp;</span><select id="xsrc"></select><select id="xgen" hidden></select></label>
+    <button type="button" class="btn primary" id="xprint">${t.xPrint}</button>
+  </div>
+  <div class="tickets" id="tickets"></div>
+</div>` + foot({t, rel: r2, scripts: ["js/skills.js", "js/units.js", "js/assess.js"]}));
   }
 
   /* cards */
