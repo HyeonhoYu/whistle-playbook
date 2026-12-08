@@ -15,10 +15,10 @@ const ctx = {Math, console};
 vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, {filename: f});
 const DATA = ["js/strings.js", "js/taxonomy.js", "js/games.js", "js/games-classic.js", "js/games-classic-2.js", "js/games-3.js"];
-[...DATA, "js/court.js", "js/adapt.js"].forEach(load);
+[...DATA, "js/court.js", "js/adapt.js", "js/units.js"].forEach(load);
 for (const f of fs.existsSync(path.join(ROOT, "js/i18n")) ? fs.readdirSync(path.join(ROOT, "js/i18n")) : []) load("js/i18n/" + f);
-vm.runInContext("this.X = {LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
-const {LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT} = ctx.X;
+vm.runInContext("this.X = {UNITS, LANGS, UI, COLLECTIONS, GRADES, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT: typeof GAME_TEXT === 'undefined' ? {} : GAME_TEXT};", ctx);
+const {UNITS, LANGS, UI, COLLECTIONS, STANDARDS, FILTERS, GAMES, WHISTLE_URL, labelOf, courtSVG, legendFor, adaptNotes, accessTags, ADAPT_AREAS, GAME_TEXT} = ctx.X;
 GAMES.forEach(g => { g.access = accessTags(g); });
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -35,6 +35,11 @@ for (const g of GAMES) {
   if (!fs.existsSync(path.join(ROOT, "assets/img", g.guide + ".webp"))) throw new Error(`${g.id}: missing image ${g.guide}`);
   const all = JSON.stringify(g);
   if (/[–—]/.test(all)) throw new Error(`${g.id}: contains a dash character the style guide avoids`);
+}
+
+for (const u of UNITS) {
+  for (const w of u.weeks) for (const l of w.lessons) for (const id of [l.warm, ...l.games]) if (!ids.has(id)) throw new Error(`unit ${u.id}: unknown game ${id}`);
+  if (/[\u2013\u2014]/.test(JSON.stringify(u))) throw new Error(`unit ${u.id}: contains a dash character the style guide avoids`);
 }
 
 /* ---------- helpers ---------- */
@@ -73,7 +78,7 @@ ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="${rel}" aria-label="${t.siteName} home"><img class="avatar" src="${rel}assets/img/head.webp" alt="" width="36" height="36"><span class="brandtext">${t.siteName}<small>${t.siteTag}</small></span></a>
-  <nav><a href="${rel}">${t.navGames}</a><a href="${rel}browse/">${t.navBrowse}</a><a href="${rel}adaptive-pe/">${t.navAdaptive}</a><a href="${rel}cards/">${t.navCards}</a><a href="${rel}about/">${t.navAbout}</a></nav>
+  <nav><a href="${rel}">${t.navGames}</a><a href="${rel}browse/">${t.navBrowse}</a><a href="${rel}units/">${t.navUnits}</a><a href="${rel}adaptive-pe/">${t.navAdaptive}</a><a href="${rel}cards/">${t.navCards}</a><a href="${rel}about/">${t.navAbout}</a></nav>
 </div></header>
 <main>`;
 }
@@ -247,6 +252,7 @@ function buildLang(lang) {
     <div class="inclgrid">${(() => { const n = adaptNotes(g); return ADAPT_AREAS.map(([k, label, who]) => `<div class="incl"><h3>${label}</h3><p class="who">${who}</p><ul>${n[k].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join(""); })()}</div>
     <p class="inclown"><b>${t.includeGame}:</b> ${esc(g.variations.inclusive)}</p>
   </section>
+  ${(() => { const us = UNITS.filter(u => u.weeks.some(w => w.lessons.some(l => l.games.includes(g.id) || l.warm === g.id))); return us.length ? `<section class="block usedin noprint"><h2>${t.usedInUnits}</h2><ul class="unitlinks">${us.map(u => `<li><a href="${rel}units/${u.id}/"><span class="badge g${u.band}">${labelOf("grades", u.band)}</span> ${esc(u.title)}</a></li>`).join("")}</ul></section>` : ""; })()}
   <section class="block"><h2>${t.lookFor}</h2><ul class="looks">${g.lookfors.map(l => `<li>${esc(l)}</li>`).join("")}</ul></section>
   <section class="block noprint"><h2>${t.tryNext}</h2><div class="grid">${[...related, ...more].map(x => card(x, t, rel)).join("")}</div></section>
   <nav class="pager noprint"><a href="${rel}games/${prev.id}/">${t.prev}: ${esc(prev.name)}</a><a href="${rel}games/${next.id}/">${t.next}: ${esc(next.name)}</a></nav>
@@ -273,6 +279,85 @@ function buildLang(lang) {
         <h1>${c.h1}</h1><p class="lede">${c.lede}</p>
         <p class="resultbar"><span>${t.all(list.length)}</span><a class="linkbtn" href="${rel2}cards/?ids=${list.map(g => g.id).join(",")}">${t.printThese}</a></p>
         <div class="grid">${list.map(g => card(g, t, rel2)).join("")}</div></div>` + foot({t, rel: rel2, scripts: ["js/site.js"]}));
+    }
+  }
+
+  /* unit plans */
+  {
+    const rel = P ? "../../" : "../";
+    const url = `${base}units/`;
+    urls.push(url);
+    const byId = Object.fromEntries(games.map(g => [g.id, g]));
+    const gradeName = b => `${t.grades} ${labelOf("grades", b)}`;
+    const nLessons = u => u.weeks.reduce((n, w) => n + w.lessons.length, 0);
+    const unitCard = (u, r) => `<a class="unitcard" href="${r}units/${u.id}/"><span class="badge g${u.band}">${gradeName(u.band)}</span><h3>${esc(u.title)}</h3><p>${esc(u.bigIdea)}</p><span class="meta"><span>${u.weeks.length} ${t.weeks}</span><span>${nLessons(u)} ${t.lessons}</span></span></a>`;
+    const jsonld = [{"@context": "https://schema.org", "@type": "CollectionPage", name: t.unitsTitle, url, description: t.unitsLede,
+      mainEntity: {"@type": "ItemList", numberOfItems: UNITS.length, itemListElement: UNITS.map((u, i) => ({"@type": "ListItem", position: i + 1, url: `${base}units/${u.id}/`, name: u.title}))}}];
+    write(`${P}units/index.html`, head({t, lang, title: `${t.unitsTitle}: Free K-12 PE Unit Plans | ${t.siteName}`, desc: t.unitsLede, url, image: SITE + "assets/og.png", rel, jsonld}) +
+      `<div class="wrap units"><nav class="crumbs"><a href="${rel}">${t.allGames}</a> / <span>${t.navUnits}</span></nav>
+      <h1>${t.unitsTitle}</h1><p class="lede">${t.unitsLede}</p>
+      ${["k2", "35", "68", "912"].map(b => `<section class="block"><h2>${gradeName(b)}</h2><div class="unitgrid">${UNITS.filter(u => u.band === b).map(u => unitCard(u, rel)).join("")}</div></section>`).join("")}
+      </div>` + foot({t, rel, scripts: ["js/site.js"]}));
+
+    for (const u of UNITS) {
+      const r = P ? "../../../" : "../../";
+      const uurl = `${base}units/${u.id}/`;
+      urls.push(uurl);
+      const used = [...new Set(u.weeks.flatMap(w => w.lessons.flatMap(l => [l.warm, ...l.games])))];
+      const equip = [...new Set(used.flatMap(id => byId[id].equipment))].filter(e => e !== "none").map(e => labelOf("equipment", e));
+      const title = `${gradeName(u.band)} PE Unit: ${u.title}`;
+      const gl = (id, cls = "") => { const g = byId[id]; return `<a class="ugame ${cls}" href="${r}games/${id}/"><img src="${r}games/${id}/court.svg" alt="" width="1000" height="600" loading="lazy"><span><b>${esc(g.name)}</b><small>${g.minutes} ${t.min} &middot; ${t.intensityLabels[g.intensity]} ${t.intensity}</small></span></a>`; };
+      const ujson = [
+        {"@context": "https://schema.org", "@type": "LearningResource", name: title, description: u.desc, url: uurl, learningResourceType: "Unit plan", educationalLevel: `Grades ${labelOf("grades", u.band)}`, inLanguage: lang, isAccessibleForFree: true,
+          teaches: u.ican, timeRequired: `P${u.weeks.length}W`,
+          educationalAlignment: u.standards.map(n => ({"@type": "AlignmentObject", alignmentType: "teaches", educationalFramework: "SHAPE America National Physical Education Standards (2024)", targetName: `Standard ${n}`, targetDescription: STANDARDS[n].text})),
+          hasPart: used.map(id => ({"@type": "LearningResource", name: byId[id].name, url: `${base}games/${id}/`}))},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+          {"@type": "ListItem", position: 1, name: t.navUnits, item: url}, {"@type": "ListItem", position: 2, name: u.title, item: uurl}]}
+      ];
+      let n = 0;
+      write(`${P}units/${u.id}/index.html`, head({t, lang, title: `${title} | ${t.siteName}`, desc: u.desc, url: uurl, image: SITE + "assets/og.png", rel: r, jsonld: ujson}) + `
+<div class="wrap unit">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${r}">${t.allGames}</a> / <a href="${r}units/">${t.navUnits}</a> / <span>${esc(u.title)}</span></nav>
+  <header class="unit-hero">
+    <div class="badges"><span class="badge g${u.band}">${gradeName(u.band)}</span><span class="badge kind">${t.unitPlan}</span></div>
+    <h1>${esc(u.title)}</h1>
+    <p class="lede">${esc(u.desc)}</p>
+    <div class="actions noprint"><button type="button" class="btn" data-print>${t.printUnit}</button><a class="btn" href="${r}cards/?ids=${used.join(",")}">${t.printUnitCards}</a></div>
+  </header>
+  <div class="facts">
+    <div><b>${u.weeks.length}</b><span>${t.weeks}</span></div>
+    <div><b>${nLessons(u)}</b><span>${t.lessons}</span></div>
+    <div><b>${used.length}</b><span>${t.gamesUsed}</span></div>
+    <div><b>${u.standards.map(x => "S" + x).join(", ")}</b><span>${t.standards}</span></div>
+  </div>
+  <section class="block twocol">
+    <div>
+      <div class="goal"><h3>${t.bigIdea}</h3><p>${esc(u.bigIdea)}</p></div>
+      <div class="goal"><h3>${t.essentialQ}</h3><p class="eq">${esc(u.essential)}</p></div>
+      <div class="goal"><h3>${t.ican}</h3><ul class="ican">${u.ican.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+    <aside class="panel">
+      <h3>${t.standards}</h3><ul class="stds">${u.standards.map(x => `<li><b>${t.standard} ${x}</b> ${STANDARDS[x].text}</li>`).join("")}</ul>
+      <h3>${t.vocab}</h3><p class="vocab">${u.vocab.map(v => `<span>${esc(v)}</span>`).join("")}</p>
+      <h3>${t.equipment}</h3><p>${equip.join(", ")}</p>
+    </aside>
+  </section>
+  ${u.weeks.map((w, wi) => `<section class="block week"><h2>${t.week} ${wi + 1}: ${esc(w.theme)}</h2><div class="lessons">${w.lessons.map(l => { n++; return `<article class="lesson">
+      <h3><span>${t.lesson} ${n}</span> ${esc(l.focus)}</h3>
+      <p class="lrow"><b>${t.warmUp}</b> <a href="${r}games/${l.warm}/">${esc(byId[l.warm].name)}</a></p>
+      <div class="lrow"><b>${t.mainGames}</b><div class="ugames">${l.games.map(id => gl(id)).join("")}</div></div>
+      <p class="lrow close"><b>${t.closing}</b> ${esc(l.close)}</p>
+      <p class="lrow noprint"><a class="projlink" href="${r}games/${l.games[0]}/teach/">${PROJ_ICON}${t.teachBtn}</a></p>
+    </article>`; }).join("")}</div></section>`).join("")}
+  <section class="block assess">
+    <h2>${t.assessment}</h2>
+    <table class="checktable"><thead><tr><th>${t.lookFor}</th><th>${t.gotIt}</th><th>${t.gettingThere}</th><th>${t.notYet}</th></tr></thead>
+    <tbody>${u.assess.check.map(c => `<tr><td>${esc(c)}</td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>
+    <div class="twocol2"><div class="goal"><h3>${t.exitTicket}</h3><p>${esc(u.assess.exit)}</p></div><div class="goal"><h3>${t.summative}</h3><p>${esc(u.assess.summative)}</p></div></div>
+  </section>
+  <section class="block noprint"><h2>${t.moreUnits}</h2><div class="unitgrid">${[...UNITS.filter(x => x.id !== u.id && x.band === u.band), ...UNITS.filter(x => x.band !== u.band && x.weeks[0].lessons[0].games.some(id => byId[id].grades.includes(u.band)))].slice(0, 3).map(x => unitCard(x, r)).join("")}</div></section>
+</div>` + foot({t, rel: r, scripts: ["js/site.js"]}));
     }
   }
 
@@ -378,7 +463,7 @@ function buildLang(lang) {
     <h2>Projector mode</h2>
     <p>Every game has a projector mode for teaching from the big screen: a court diagram that plays the movement, step by step directions, a timer with rotation rounds, random teams, a scoreboard, and a freeze signal with a whistle. Open any game and press Projector mode. Keys: arrows, Space, T, and F.</p>
     <h2>Coming next</h2>
-    <ul class="plain"><li><b>Lesson builder</b> that turns standards and games into a unit plan, plus a tablet checklist for assessment and an exercise card maker.</li><li><b>More games</b> and a Spanish version.</li></ul>
+    <ul class="plain"><li><b>Assessment tools</b>, skill cue posters, and teacher resources such as sub plans.</li><li><b>More games</b> and a Spanish version.</li></ul>
     <h2>Sister site</h2>
     <p>Want to explain the real sport behind a game? <a href="${WHISTLE_URL}" target="_blank" rel="noopener">Whistle: Rules Made Easy</a> covers the rules of 49 sports with a referee cat to explain every call.</p>
   </div><img class="aboutimg" src="${rel}assets/img/ref/point.webp" alt="The referee cat pointing" width="360" height="420"></div>

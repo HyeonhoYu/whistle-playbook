@@ -16,6 +16,8 @@
   document.addEventListener("click", e => { const b = e.target.closest(".projbtn"); if(b){ e.preventDefault(); e.stopPropagation(); location.href = b.dataset.href; } });
   document.addEventListener("keydown", e => { const b = e.target.closest && e.target.closest(".projbtn"); if(b && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); e.stopPropagation(); location.href = b.dataset.href; } });
 
+  document.querySelectorAll("[data-print]").forEach(b => b.addEventListener("click", () => window.print()));
+
   /* ---------- library ---------- */
   const grid = document.getElementById("grid");
   if(grid && typeof FILTERS !== "undefined"){
