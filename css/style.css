@@ -335,12 +335,16 @@ footer p{margin:0 0 6px}
 .faces{display:flex;justify-content:space-between;margin-top:12px;font-size:.9rem}
 @media (max-width:860px){.toolgrid,.cuegrid{grid-template-columns:1fr 1fr}.rubtable th,.rubtable td{display:block;width:auto}.rubtable thead{display:none}}
 @media print{.checklist h2{margin:0 0 8px}.ckwrap{border:0;overflow:visible}.mk{border:1px solid #999;min-height:28px;min-width:0}.tickets{border:0}.ticket{height:4.9in;break-inside:avoid}.exits .wrap{padding:0}}
-/* header with more sections: tagline hides first, then nav moves to its own scrollable row */
+/* header with more sections: tagline sits under the title, hides on narrower screens, then nav moves to its own scrollable row */
+.top .wrap{gap:24px}
+.brand{flex-shrink:0}
+.top nav{min-width:0}
 .top nav a{white-space:nowrap}
-.brandtext{white-space:nowrap}
-@media (max-width:1180px){.brandtext small{display:none}}
-@media (max-width:860px){
-  .top .wrap{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:0}
+.brandtext{white-space:nowrap;flex-direction:column;align-items:flex-start;gap:0;line-height:1.05}
+.brandtext small{font-size:.8rem;line-height:1.2}
+@media (max-width:1100px){.brandtext small{display:none}}
+@media (max-width:1000px){
+  .top .wrap{height:auto;flex-wrap:wrap;row-gap:0;padding-top:8px;padding-bottom:0}
   .top nav{width:100%;overflow-x:auto;gap:18px;padding:8px 0 10px;scrollbar-width:none}
   .top nav::-webkit-scrollbar{display:none}
 }
